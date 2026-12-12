@@ -37,7 +37,7 @@ const UI = (() => {
     rows.forEach(r => r.remove());
     showWelcome();
     if (pts) {
-      window.DotMorph.playTo(pts, getWelcomeTargets(), { duration: 540, count: 220 });
+      window.DotMorph.playTo(pts, getWelcomeTargets(), { duration: 920, count: 200 });
     }
   }
 
@@ -84,8 +84,8 @@ const UI = (() => {
 
     if (sourcePts) {
       window.DotMorph.playTo(sourcePts, [bubble], {
-        duration: wasWelcome ? 560 : 380,
-        count: wasWelcome ? 230 : 85,
+        duration: wasWelcome ? 940 : 680,
+        count: wasWelcome ? 210 : 85,
       });
     }
   }

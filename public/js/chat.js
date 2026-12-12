@@ -87,19 +87,29 @@ const Chat = (() => {
         }
       }
 
-      // Softly glide the 3 typing dots into DUDE's avatar crest without blurring/scattering the reply
-      const typingDots = document.querySelector('#typingRow .typing-indicator');
-      const typingPts = (typingDots && window.DotMorph && !window.DotMorph.isActive())
-        ? window.DotMorph.capture(typingDots, 24)
+      // Dots travel smoothly down from the top "DUDE" header pill to form the AI reply box
+      const brandEl = document.querySelector('.topbar-center .brand-pill') || document.querySelector('.topbar-center');
+      const brandPts = (brandEl && window.DotMorph)
+        ? window.DotMorph.capture(brandEl, 95)
         : null;
       UI.removeTypingIndicator();
       const { row: aiRow, content } = UI.appendAIMessage();
+      const aiBubble = aiRow ? aiRow.querySelector('.bubble') : null;
       const aiAvatar = aiRow ? aiRow.querySelector('.ai-avatar') : null;
-      if (typingPts && aiAvatar && window.DotMorph) {
-        window.DotMorph.playTo(typingPts, [aiAvatar], {
-          duration: 280,
-          count: 24,
-          noTargetHide: true,
+      if (brandPts && aiBubble && window.DotMorph) {
+        // Give the empty box a gentle starting size so perimeter dots form a clean reply box
+        aiBubble.style.minHeight = '52px';
+        aiBubble.style.minWidth = '150px';
+        setTimeout(() => {
+          aiBubble.style.minHeight = '';
+          aiBubble.style.minWidth = '';
+        }, 900);
+        window.DotMorph.playTo(brandPts, aiAvatar ? [aiAvatar, aiBubble] : [aiBubble], {
+          duration: 780,
+          count: 95,
+          outlineOnly: true,
+          noBlur: true,
+          revealAt: 0.45,
         });
       }
       content.classList.add('typing-cursor');
@@ -291,7 +301,7 @@ const Chat = (() => {
       if (sourcePts && window.DotMorph) {
         const newRows = msgsContainer ? Array.from(msgsContainer.querySelectorAll('.message-row')) : [];
         const dest = newRows.length ? newRows : (UI.getWelcomeTargets ? UI.getWelcomeTargets() : []);
-        window.DotMorph.playTo(sourcePts, dest, { duration: 520, count: 210 });
+        window.DotMorph.playTo(sourcePts, dest, { duration: 900, count: 200 });
       }
     } catch (e) { console.error('loadSession:', e); }
   }

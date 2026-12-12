@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       Sidebar.createNewChat();
       UI.clearMessages();
       if (btnPts && window.DotMorph && UI.getWelcomeTargets) {
-        window.DotMorph.playTo(btnPts, UI.getWelcomeTargets(), { duration: 480, count: 120 });
+        window.DotMorph.playTo(btnPts, UI.getWelcomeTargets(), { duration: 840, count: 120 });
       }
       if (Chat.clearFilePreview) Chat.clearFilePreview();
       input.value = '';
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (welcomeDiv) welcomeDiv.style.display = 'none';
       if (srcPts && window.DotMorph) {
         const items = Array.from(settingsScreen.querySelectorAll('.setting-item'));
-        window.DotMorph.playTo(srcPts, items.length ? items : [settingsScreen], { duration: 480, count: 200 });
+        window.DotMorph.playTo(srcPts, items.length ? items : [settingsScreen], { duration: 820, count: 190 });
       }
     });
   }
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     historyOverlay.classList.add('show');
     if (srcPts && window.DotMorph) {
       const dest = Array.from(historySidebar.querySelectorAll('.new-chat-btn-history, .chat-item'));
-      window.DotMorph.playTo(srcPts, dest.length ? dest : [historySidebar], { duration: 420, count: 110 });
+      window.DotMorph.playTo(srcPts, dest.length ? dest : [historySidebar], { duration: 720, count: 110 });
     }
   }
 
@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     historySidebar.classList.remove('open');
     historyOverlay.classList.remove('show');
     if (srcPts && window.DotMorph && historyBtn) {
-      window.DotMorph.playTo(srcPts, [historyBtn], { duration: 360, count: 100 });
+      window.DotMorph.playTo(srcPts, [historyBtn], { duration: 640, count: 100 });
     }
   }
 
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         welcomeDiv.style.display = 'flex';
       }
       if (srcPts && window.DotMorph) {
-        window.DotMorph.playTo(srcPts, getActiveChatTargets(), { duration: 480, count: 200 });
+        window.DotMorph.playTo(srcPts, getActiveChatTargets(), { duration: 820, count: 190 });
       }
     });
   }
@@ -337,7 +337,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     helpModal.style.display = 'flex';
     const card = helpModal.querySelector('.ad-modal');
     if (srcPts && card && window.DotMorph) {
-      window.DotMorph.playTo(srcPts, [card], { duration: 400, count: 100 });
+      window.DotMorph.playTo(srcPts, [card], { duration: 680, count: 100 });
     }
   }
 
@@ -348,7 +348,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const srcPts = window.DotMorph && card ? window.DotMorph.capture(card, 90) : null;
     helpModal.style.display = 'none';
     if (srcPts && trigger && window.DotMorph) {
-      window.DotMorph.playTo(srcPts, [trigger], { duration: 340, count: 90 });
+      window.DotMorph.playTo(srcPts, [trigger], { duration: 620, count: 90 });
     }
   }
 
@@ -379,7 +379,7 @@ function useChip(el) {
   input.style.height = Math.min(input.scrollHeight, 200) + 'px';
   input.focus();
   if (window.DotMorph) {
-    window.DotMorph.morph(el, document.querySelector('.input-box') || input, { duration: 340, count: 70 });
+    window.DotMorph.morph(el, document.querySelector('.input-box') || input, { duration: 620, count: 70 });
   }
 }
 
@@ -408,7 +408,7 @@ function useChip(el) {
       searchBar.style.display = 'flex';
       searchInput.focus();
       if (srcPts && window.DotMorph) {
-        window.DotMorph.playTo(srcPts, [searchBar], { duration: 340, count: 75 });
+        window.DotMorph.playTo(srcPts, [searchBar], { duration: 620, count: 75 });
       }
     });
   }
@@ -420,7 +420,7 @@ function useChip(el) {
       searchResults.style.display = 'none';
       searchInput.value = '';
       if (srcPts && searchBtn && window.DotMorph) {
-        window.DotMorph.playTo(srcPts, [searchBtn], { duration: 300, count: 65 });
+        window.DotMorph.playTo(srcPts, [searchBtn], { duration: 580, count: 65 });
       }
     });
   }
@@ -590,7 +590,7 @@ function useChip(el) {
       twoFAModal.style.display = 'flex';
       const card = twoFAModal.querySelector('.ad-modal');
       if (srcPts && card && window.DotMorph) {
-        window.DotMorph.playTo(srcPts, [card], { duration: 380, count: 90 });
+        window.DotMorph.playTo(srcPts, [card], { duration: 680, count: 90 });
       }
       
       // Check if 2FA is already enabled
