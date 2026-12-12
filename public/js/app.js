@@ -1,5 +1,39 @@
 document.addEventListener('DOMContentLoaded', async () => {
 
+  // ── Bind Send & Input Immediately (never wait on network) ──
+  const input   = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  function doSend() {
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) return;
+    Chat.sendMessage(text);
+    input.value = '';
+    input.style.height = 'auto';
+  }
+
+  if (sendBtn) {
+    sendBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      doSend();
+    });
+  }
+
+  if (input) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        doSend();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      input.style.height = 'auto';
+      input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+    });
+  }
+
   // ── Auth check & load user ─────────────────
   let isOwner = false;
   try {
@@ -51,51 +85,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  // ── Init sidebar — always start fresh new chat on load ──
+  // ── Init sidebar — start fresh new chat if user hasn't started typing/sending yet ──
   try {
     await Sidebar.init();
-    Sidebar.createNewChat();
-    UI.clearMessages();
+    if (!document.querySelector('#messages .message-row')) {
+      Sidebar.createNewChat();
+      UI.clearMessages();
+    }
   } catch (err) {
     console.error('Sidebar init error:', err);
   }
-
-  // ── Send ───────────────────────────────────
-  const input   = document.getElementById('messageInput');
-  const sendBtn = document.getElementById('sendBtn');
-
-  if (!input || !sendBtn) {
-    console.error('Input or send button not found');
-    return;
-  }
-
-  function doSend() {
-    const text = input.value.trim();
-    if (!text) return;
-    console.log('Sending message:', text);
-    Chat.sendMessage(text);
-    input.value = '';
-    input.style.height = 'auto';
-  }
-
-  sendBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    console.log('Send button clicked');
-    doSend();
-  });
-
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { 
-      e.preventDefault(); 
-      console.log('Enter key pressed');
-      doSend(); 
-    }
-  });
-
-  input.addEventListener('input', () => {
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
-  });
 
   // ── File upload ────────────────────────────
   const fileInput = document.getElementById('fileInput');
@@ -470,8 +469,9 @@ function useChip(el) {
   }
 
   // Multi-file upload
-  if (fileInput) {
-    fileInput.addEventListener('change', (e) => {
+  const multiFileInput = document.getElementById('fileInput');
+  if (multiFileInput) {
+    multiFileInput.addEventListener('change', (e) => {
       if (e.target.files.length > 0) {
         Features.addFiles(e.target.files);
       }
