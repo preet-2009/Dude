@@ -50,7 +50,15 @@ const UI = (() => {
 
     const avatar = document.createElement('div');
     avatar.className = 'ai-avatar';
-    avatar.textContent = 'D';
+    avatar.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+        <path d="M48 14H92L126 48V92L92 126H48L14 92V48L48 14Z" fill="#09090B" stroke="#FFFFFF" stroke-width="7"/>
+        <path d="M43 44L49 38H57V102H43V44Z" fill="#FFFFFF"/>
+        <path d="M64 38H78C96 38 106 50 106 70C106 90 96 102 78 102H64V88H76C86 88 92 81 92 70C92 59 86 52 76 52H64V38Z" fill="#E4E4E7"/>
+        <path d="M64 66H81L76 74H64V66Z" fill="#FFFFFF"/>
+        <path d="M104 27L106.5 34L113.5 36.5L106.5 39L104 46L101.5 39L94.5 36.5L101.5 34L104 27Z" fill="#FFFFFF"/>
+      </svg>
+    `;
 
     const bubble = document.createElement('div');
     bubble.className = 'bubble';

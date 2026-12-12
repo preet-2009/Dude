@@ -71,16 +71,19 @@
 
       <div class="topbar-center">
         <div class="brand-pill">
-          <svg class="robot-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="robot-logo" width="24" height="24" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="logoGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+              <linearGradient id="logoChrome" x1="18" y1="18" x2="122" y2="122" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#FFFFFF"/>
-                <stop offset="55%" stop-color="#E4E7EC"/>
-                <stop offset="100%" stop-color="#94A3B8"/>
+                <stop offset="50%" stop-color="#D4D4D8"/>
+                <stop offset="100%" stop-color="#71717A"/>
               </linearGradient>
             </defs>
-            <circle cx="16" cy="16" r="13.5" fill="#0B0B0D" stroke="url(#logoGrad)" stroke-width="1.6"/>
-            <path d="M12.2 10.5H16C19.2 10.5 21.3 12.6 21.3 16C21.3 19.4 19.2 21.5 16 21.5H12.2V10.5Z" stroke="url(#logoGrad)" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M48 14H92L126 48V92L92 126H48L14 92V48L48 14Z" fill="#0B0B0D" stroke="url(#logoChrome)" stroke-width="6"/>
+            <path d="M43 44L49 38H57V102H43V44Z" fill="#FFFFFF"/>
+            <path d="M64 38H78C96 38 106 50 106 70C106 90 96 102 78 102H64V88H76C86 88 92 81 92 70C92 59 86 52 76 52H64V38Z" fill="url(#logoChrome)"/>
+            <path d="M64 66H81L76 74H64V66Z" fill="#FFFFFF"/>
+            <path d="M104 28L106.5 34.5L113 37L106.5 39.5L104 46L101.5 39.5L95 37L101.5 34.5L104 28Z" fill="#FFFFFF"/>
           </svg>
           <span class="topbar-title">DUDE</span>
         </div>
@@ -105,28 +108,47 @@
         <div class="welcome-content">
           <div class="welcome-hero-graphic" aria-hidden="true">
             <div class="hero-halo halo-outer"></div>
-            <svg class="welcome-robot" width="124" height="124" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="welcome-dial" width="152" height="152" viewBox="0 0 152 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="76" cy="76" r="71" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="2 6"/>
+              <circle cx="76" cy="76" r="63" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+              <line x1="76" y1="2" x2="76" y2="9" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="76" y1="143" x2="76" y2="150" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="2" y1="76" x2="9" y2="76" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="143" y1="76" x2="150" y2="76" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <svg class="welcome-robot" width="128" height="128" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="goldMain" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                <linearGradient id="crestBorder" x1="16" y1="16" x2="124" y2="124" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#FFFFFF"/>
-                  <stop offset="55%" stop-color="#E4E7EC"/>
+                  <stop offset="45%" stop-color="#D4D4D8"/>
+                  <stop offset="75%" stop-color="#52525B"/>
+                  <stop offset="100%" stop-color="#FFFFFF"/>
+                </linearGradient>
+                <linearGradient id="crestBody" x1="20" y1="16" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#18181B"/>
+                  <stop offset="55%" stop-color="#09090B"/>
+                  <stop offset="100%" stop-color="#141418"/>
+                </linearGradient>
+                <linearGradient id="dBlade" x1="42" y1="38" x2="106" y2="104" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="55%" stop-color="#E4E4E7"/>
                   <stop offset="100%" stop-color="#9CA3AF"/>
                 </linearGradient>
-                <linearGradient id="goldSoft" x1="30" y1="30" x2="110" y2="110" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#E4E7EC" stop-opacity="0.04"/>
-                </linearGradient>
               </defs>
-              <!-- Minimalist snow-white seal & rings -->
-              <circle cx="70" cy="70" r="60" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
-              <circle cx="70" cy="70" r="50" fill="#0B0B0D" stroke="url(#goldMain)" stroke-width="1.5"/>
-              <circle cx="70" cy="70" r="42" fill="url(#goldSoft)" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="3 4"/>
-              <!-- Clean architectural "D" monogram -->
-              <path d="M53 47H70C83.5 47 92 56.2 92 70C92 83.8 83.5 93 70 93H53V47Z" stroke="url(#goldMain)" stroke-width="3.6" stroke-linejoin="round"/>
-              <path d="M62 56H70C78.2 56 83 61.6 83 70C83 78.4 78.2 84 70 84H62V56Z" fill="rgba(255,255,255,0.08)"/>
-              <!-- Subtle snow accent dots -->
-              <circle cx="70" cy="20" r="2.6" fill="#FFFFFF"/>
-              <circle cx="70" cy="120" r="2.6" fill="#A1A1AA"/>
+              <!-- Outer chamfered obsidian & chrome shield -->
+              <path d="M48 16H92L124 48V92L92 124H48L16 92V48L48 16Z" fill="url(#crestBody)" stroke="url(#crestBorder)" stroke-width="2.4"/>
+              <!-- Inner engraved hairline frame -->
+              <path d="M51 23H89L117 51V89L89 117H51L23 89V51L51 23Z" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+              <!-- Corner precision accents -->
+              <path d="M29 49L49 29" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M91 111L111 91" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="round"/>
+              <!-- Split-blade architectural "D" monogram -->
+              <path d="M44 45L50 39H57V101H44V45Z" fill="#FFFFFF"/>
+              <path d="M63 39H77C94.5 39 104 50.5 104 70C104 89.5 94.5 101 77 101H63V89H76C86 89 91.5 82 91.5 70C91.5 58 86 51 76 51H63V39Z" fill="url(#dBlade)"/>
+              <!-- Signature razor horizon bar inside D -->
+              <path d="M63 66.5H80.5L76 73.5H63V66.5Z" fill="#FFFFFF"/>
+              <!-- North-star glint on top-right shoulder -->
+              <path class="logo-star" d="M104 26L106.2 32.8L113 35L106.2 37.2L104 44L101.8 37.2L95 35L101.8 32.8L104 26Z" fill="#FFFFFF"/>
             </svg>
           </div>
 

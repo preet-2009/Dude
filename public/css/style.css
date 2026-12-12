@@ -444,8 +444,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 136px;
-  height: 136px;
+  width: 154px;
+  height: 154px;
   margin-bottom: 4px;
 }
 
@@ -456,15 +456,37 @@ body {
 }
 
 .halo-outer {
-  width: 136px;
-  height: 136px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 72%);
+  width: 154px;
+  height: 154px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 72%);
+}
+
+.welcome-dial {
+  position: absolute;
+  inset: 1px;
+  animation: dialRotate 40s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes dialRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .welcome-robot {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 10px 28px rgba(255, 255, 255, 0.12));
+  filter: drop-shadow(0 12px 30px rgba(255, 255, 255, 0.14));
+}
+
+.logo-star {
+  transform-origin: 104px 35px;
+  animation: starGlint 3.2s ease-in-out infinite;
+}
+
+@keyframes starGlint {
+  0%, 100% { opacity: 0.75; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.14); }
 }
 
 .presence-pill {
@@ -663,13 +685,12 @@ body {
 
 .ai-avatar {
   width: 34px; height: 34px; min-width: 34px;
-  background: var(--grad);
+  background: #0b0b0d;
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 14px; font-weight: 800; color: #050505;
   margin-right: 12px; margin-top: 2px; flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 /* Markdown - Enhanced AI Response Formatting */
