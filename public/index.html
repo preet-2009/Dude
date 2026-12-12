@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>DUDE — Your AI Friend</title>
+  <title>DUDE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -14,12 +14,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-  <!-- Ambient Companion Background -->
+  <!-- Matte Ambient Background -->
   <div class="app-bg" aria-hidden="true">
     <div class="aurora-orb orb-1"></div>
     <div class="aurora-orb orb-2"></div>
-    <div class="aurora-orb orb-3"></div>
-    <div class="bg-grid"></div>
   </div>
 
   <!-- MAIN -->
@@ -72,20 +70,18 @@
 
       <div class="topbar-center">
         <div class="brand-pill">
-          <svg class="robot-logo" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg class="robot-logo" width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#818CF8"/>
-                <stop offset="55%" stop-color="#38BDF8"/>
-                <stop offset="100%" stop-color="#E2E8F0"/>
+              <linearGradient id="logoGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#EBD197"/>
+                <stop offset="50%" stop-color="#C69249"/>
+                <stop offset="100%" stop-color="#8A5A24"/>
               </linearGradient>
             </defs>
-            <rect x="2" y="2" width="28" height="28" rx="8" fill="rgba(99,102,241,0.14)" stroke="url(#logoGrad)" stroke-width="1.5"/>
-            <path d="M16 6.5L23.5 16L16 25.5L8.5 16L16 6.5Z" stroke="url(#logoGrad)" stroke-width="1.7" stroke-linejoin="round"/>
-            <circle cx="16" cy="16" r="2.6" fill="url(#logoGrad)"/>
+            <circle cx="16" cy="16" r="13.5" fill="#171410" stroke="url(#logoGrad)" stroke-width="1.6"/>
+            <path d="M12.2 10.5H16C19.2 10.5 21.3 12.6 21.3 16C21.3 19.4 19.2 21.5 16 21.5H12.2V10.5Z" stroke="url(#logoGrad)" stroke-width="1.9" stroke-linejoin="round"/>
           </svg>
           <span class="topbar-title">DUDE</span>
-          <span class="brand-badge">AI</span>
         </div>
       </div>
 
@@ -108,57 +104,42 @@
         <div class="welcome-content">
           <div class="welcome-hero-graphic" aria-hidden="true">
             <div class="hero-halo halo-outer"></div>
-            <div class="hero-halo halo-inner"></div>
-            <svg class="welcome-robot" width="150" height="150" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="welcome-robot" width="124" height="124" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="prismStroke" x1="20" y1="20" x2="140" y2="140" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#38BDF8"/>
-                  <stop offset="50%" stop-color="#818CF8"/>
-                  <stop offset="100%" stop-color="#F472B6"/>
+                <linearGradient id="goldMain" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F1D9A0"/>
+                  <stop offset="48%" stop-color="#C8934A"/>
+                  <stop offset="100%" stop-color="#7D5120"/>
                 </linearGradient>
-                <linearGradient id="prismFill" x1="40" y1="30" x2="120" y2="130" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#6366F1" stop-opacity="0.32"/>
-                  <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.08"/>
+                <linearGradient id="goldSoft" x1="30" y1="30" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D4A359" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#7D5120" stop-opacity="0.08"/>
                 </linearGradient>
-                <radialGradient id="corePulse" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FFFFFF"/>
-                  <stop offset="40%" stop-color="#38BDF8"/>
-                  <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
-                </radialGradient>
               </defs>
-              <!-- Outer precision rings -->
-              <circle cx="80" cy="80" r="68" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
-              <circle cx="80" cy="80" r="54" stroke="url(#prismStroke)" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.65"/>
-              <!-- Tilted orbital ellipses -->
-              <ellipse cx="80" cy="80" rx="64" ry="24" transform="rotate(-28 80 80)" stroke="url(#prismStroke)" stroke-width="1.2" opacity="0.55"/>
-              <ellipse cx="80" cy="80" rx="64" ry="24" transform="rotate(28 80 80)" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" stroke-dasharray="3 5"/>
-              <!-- Central faceted geometric prism -->
-              <polygon points="80,30 120,80 80,130 40,80" fill="url(#prismFill)" stroke="url(#prismStroke)" stroke-width="1.8" stroke-linejoin="round"/>
-              <polygon points="80,46 106,80 80,114 54,80" fill="rgba(15,23,42,0.55)" stroke="rgba(255,255,255,0.28)" stroke-width="1.1"/>
-              <!-- Crosshair vector lines -->
-              <line x1="80" y1="30" x2="80" y2="130" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-              <line x1="40" y1="80" x2="120" y2="80" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-              <!-- Luminous AI core -->
-              <circle cx="80" cy="80" r="18" fill="url(#corePulse)" opacity="0.75"/>
-              <circle cx="80" cy="80" r="5.5" fill="#F8FAFC"/>
-              <!-- Orbiting nodes -->
-              <circle class="sparkle s1" cx="129" cy="52" r="3" fill="#38BDF8"/>
-              <circle class="sparkle s2" cx="31" cy="108" r="2.8" fill="#818CF8"/>
-              <circle class="sparkle s3" cx="118" cy="122" r="2.2" fill="#F472B6"/>
+              <!-- Minimalist matte-gold seal & warm rings -->
+              <circle cx="70" cy="70" r="60" stroke="rgba(212,163,89,0.18)" stroke-width="1"/>
+              <circle cx="70" cy="70" r="50" fill="#14120F" stroke="url(#goldMain)" stroke-width="1.5"/>
+              <circle cx="70" cy="70" r="42" fill="url(#goldSoft)" stroke="rgba(212,163,89,0.22)" stroke-width="1" stroke-dasharray="3 4"/>
+              <!-- Clean architectural "D" monogram -->
+              <path d="M53 47H70C83.5 47 92 56.2 92 70C92 83.8 83.5 93 70 93H53V47Z" stroke="url(#goldMain)" stroke-width="3.6" stroke-linejoin="round"/>
+              <path d="M62 56H70C78.2 56 83 61.6 83 70C83 78.4 78.2 84 70 84H62V56Z" fill="rgba(212,163,89,0.12)"/>
+              <!-- Subtle warm accent dot -->
+              <circle cx="70" cy="20" r="2.6" fill="#EBD197"/>
+              <circle cx="70" cy="120" r="2.6" fill="#9C6B30"/>
             </svg>
           </div>
 
           <div class="presence-pill">
             <span class="presence-dot"></span>
-            <span>DUDE · Online &amp; listening</span>
+            <span>Here whenever you want to talk</span>
           </div>
 
           <h2>Hey, <span id="welcomeUserName">there</span>.</h2>
-          <p class="welcome-subtitle">Whenever you feel alone or just want to talk, I'm right here with you.</p>
+          <p class="welcome-subtitle">Feeling lonely, got something on your mind, or just want company? Talk to me like a friend.</p>
 
           <div class="starter-grid">
             <button type="button" class="starter-card" data-prompt="Hey DUDE, I'm feeling a bit lonely today and just want someone to talk to." onclick="useChip(this)">
-              <div class="starter-icon icon-indigo">
+              <div class="starter-icon icon-gold">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                 </svg>
@@ -171,7 +152,7 @@
             </button>
 
             <button type="button" class="starter-card" data-prompt="Hey DUDE, let me tell you about how my day went today." onclick="useChip(this)">
-              <div class="starter-icon icon-cyan">
+              <div class="starter-icon icon-gold">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 20h9"/>
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
@@ -184,10 +165,13 @@
               <span class="starter-arrow">→</span>
             </button>
 
-            <button type="button" class="starter-card" data-prompt="Distract me! Tell me something fascinating or play a quick game with me." onclick="useChip(this)">
-              <div class="starter-icon icon-emerald">
+            <button type="button" class="starter-card" data-prompt="Distract me! Tell me something interesting or play a quick game with me." onclick="useChip(this)">
+              <div class="starter-icon icon-gold">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                  <line x1="9" y1="9" x2="9.01" y2="9"/>
+                  <line x1="15" y1="9" x2="15.01" y2="9"/>
                 </svg>
               </div>
               <div class="starter-text">
@@ -198,7 +182,7 @@
             </button>
 
             <button type="button" class="starter-card" data-prompt="I have something on my mind and want honest advice from a friend." onclick="useChip(this)">
-              <div class="starter-icon icon-rose">
+              <div class="starter-icon icon-gold">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10"/>
                   <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
