@@ -87,15 +87,20 @@ const Chat = (() => {
         }
       }
 
-      // Remove typing dots — morph typing indicator into AI reply row
-      const typingRow = document.getElementById('typingRow');
-      const typingPts = (typingRow && window.DotMorph && !window.DotMorph.isActive())
-        ? window.DotMorph.capture(typingRow, 65)
+      // Softly glide the 3 typing dots into DUDE's avatar crest without blurring/scattering the reply
+      const typingDots = document.querySelector('#typingRow .typing-indicator');
+      const typingPts = (typingDots && window.DotMorph && !window.DotMorph.isActive())
+        ? window.DotMorph.capture(typingDots, 24)
         : null;
       UI.removeTypingIndicator();
       const { row: aiRow, content } = UI.appendAIMessage();
-      if (typingPts && window.DotMorph) {
-        window.DotMorph.playTo(typingPts, [aiRow], { duration: 300, count: 65 });
+      const aiAvatar = aiRow ? aiRow.querySelector('.ai-avatar') : null;
+      if (typingPts && aiAvatar && window.DotMorph) {
+        window.DotMorph.playTo(typingPts, [aiAvatar], {
+          duration: 280,
+          count: 24,
+          noTargetHide: true,
+        });
       }
       content.classList.add('typing-cursor');
 

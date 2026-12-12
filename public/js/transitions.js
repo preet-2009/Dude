@@ -60,19 +60,13 @@
     rects.forEach((r, idx) => {
       const count = Math.max(8, Math.round((weights[idx] / totalWeight) * totalCount));
       for (let i = 0; i < count; i++) {
-        const edgeBias = Math.random() < 0.45;
-        let x, y;
-        if (edgeBias) {
-          const side = Math.floor(Math.random() * 4);
-          if (side === 0) { x = r.left + Math.random() * r.width; y = r.top; }
-          else if (side === 1) { x = r.right; y = r.top + Math.random() * r.height; }
-          else if (side === 2) { x = r.left + Math.random() * r.width; y = r.bottom; }
-          else { x = r.left; y = r.top + Math.random() * r.height; }
-        } else {
-          x = r.left + Math.random() * r.width;
-          y = r.top + Math.random() * r.height;
-        }
-        points.push({ x, y });
+        // Gentle centered-biased distribution so dots feel soft and cohesive
+        const rx = (Math.random() + Math.random()) * 0.5;
+        const ry = (Math.random() + Math.random()) * 0.5;
+        points.push({
+          x: r.left + rx * r.width,
+          y: r.top + ry * r.height,
+        });
       }
     });
     return points;
@@ -127,8 +121,8 @@
     const targets = toElements(targetElements);
     if (!targets.length && (!sourcePoints || !sourcePoints.length)) return;
 
-    const duration = opts.duration || 520;
-    const count = opts.count || (sourcePoints ? sourcePoints.length : 120);
+    const duration = opts.duration || 500;
+    const count = opts.count || (sourcePoints ? sourcePoints.length : 100);
     const dstPoints = targets.length
       ? sampleRects(targets, count)
       : [{ x: window.innerWidth / 2, y: window.innerHeight / 2 }];
@@ -143,11 +137,11 @@
     const dxCenter = dstCenter.x - srcCenter.x;
     const dyCenter = dstCenter.y - srcCenter.y;
     const dist = Math.hypot(dxCenter, dyCenter) || 1;
-    // Perpendicular swirl vector so the bunch travels along an organic arc
+    // Gentle perpendicular curve so the bunch glides smoothly
     const nx = -dyCenter / dist;
     const ny = dxCenter / dist;
-    const arcSide = opts.arcSign ?? (Math.random() < 0.5 ? 1 : -1);
-    const arcAmp = Math.min(95, Math.max(22, dist * 0.22)) * arcSide;
+    const arcSide = opts.arcSign ?? (dxCenter >= 0 ? -1 : 1);
+    const arcAmp = Math.min(58, Math.max(12, dist * 0.14)) * arcSide;
 
     // Pair source points with target points
     const total = Math.max(srcPoints.length, dstPoints.length);
@@ -162,29 +156,35 @@
         ty: d.y,
         px: s.x,
         py: s.y,
-        delay: Math.random() * 0.16,
-        r: 1.0 + Math.random() * 1.7,
-        alpha: 0.55 + Math.random() * 0.45,
-        swirlSeed: (Math.random() - 0.5) * 34,
-        bunchPull: 0.35 + Math.random() * 0.45,
+        delay: Math.random() * 0.12,
+        r: 0.8 + Math.random() * 1.3,
+        alpha: 0.3 + Math.random() * 0.42,
+        swirlSeed: (Math.random() - 0.5) * 12,
+        bunchPull: 0.45 + Math.random() * 0.35,
       });
     }
 
-    // Prepare target elements to materialize smoothly as dots arrive
-    const savedStyles = targets.map((el) => ({
-      el,
-      transition: el.style.transition,
-      opacity: el.style.opacity,
-      transform: el.style.transform,
-      filter: el.style.filter,
-    }));
+    const noTargetHide = Boolean(opts.noTargetHide);
 
-    targets.forEach((el) => {
-      el.style.transition = 'none';
-      el.style.opacity = '0';
-      el.style.transform = 'scale(0.97)';
-      el.style.filter = 'blur(4px)';
-    });
+    // Prepare target elements to materialize smoothly as dots arrive
+    const savedStyles = noTargetHide
+      ? []
+      : targets.map((el) => ({
+          el,
+          transition: el.style.transition,
+          opacity: el.style.opacity,
+          transform: el.style.transform,
+          filter: el.style.filter,
+        }));
+
+    if (!noTargetHide) {
+      targets.forEach((el) => {
+        el.style.transition = 'none';
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.985)';
+        el.style.filter = 'blur(1.5px)';
+      });
+    }
 
     const cleanup = () => {
       savedStyles.forEach(({ el }) => {
@@ -195,7 +195,7 @@
       });
     };
 
-    let revealed = false;
+    let revealed = noTargetHide;
     const start = performance.now();
     activeRun = { cleanup };
 
@@ -203,11 +203,11 @@
       const rawT = Math.min(1, (now - start) / duration);
       const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
-      // Reveal target elements when dots begin converging (~52% of flight)
-      if (!revealed && rawT >= 0.5) {
+      // Reveal target elements smoothly as dots converge
+      if (!revealed && rawT >= 0.42) {
         revealed = true;
         targets.forEach((el) => {
-          el.style.transition = 'opacity 240ms cubic-bezier(0.22,1,0.36,1), transform 260ms cubic-bezier(0.22,1,0.36,1), filter 240ms ease-out';
+          el.style.transition = 'opacity 260ms cubic-bezier(0.22,1,0.36,1), transform 280ms cubic-bezier(0.22,1,0.36,1), filter 240ms ease-out';
           el.style.opacity = '1';
           el.style.transform = 'scale(1)';
           el.style.filter = 'blur(0px)';
@@ -221,8 +221,8 @@
         const localT = Math.max(0, Math.min(1, (rawT - p.delay) / (1 - p.delay)));
         const e = easeInOutCubic(localT);
 
-        // Cohesive bunching: mid-flight, pull dots slightly toward the traveling swarm center
-        const bell = Math.sin(localT * Math.PI); // 0 -> 1 -> 0
+        // Cohesive bunching: mid-flight, pull dots smoothly toward the traveling swarm center
+        const bell = Math.sin(localT * Math.PI);
         const bunchCx = srcCenter.x + dxCenter * e + nx * arcAmp * bell;
         const bunchCy = srcCenter.y + dyCenter * e + ny * arcAmp * bell;
 
@@ -233,21 +233,21 @@
         const x = linearX * (1 - pull) + bunchCx * pull + nx * p.swirlSeed * bell;
         const y = linearY * (1 - pull) + bunchCy * pull + ny * p.swirlSeed * bell;
 
-        // Fade out nicely as dots settle into the materialized UI
-        const fadeOut = localT > 0.72 ? 1 - easeOutCubic((localT - 0.72) / 0.28) : 1;
-        const alpha = p.alpha * fadeOut;
+        // Soft fade-in and fade-out
+        const fadeIn = localT < 0.15 ? localT / 0.15 : 1;
+        const fadeOut = localT > 0.65 ? 1 - easeOutCubic((localT - 0.65) / 0.35) : 1;
+        const alpha = p.alpha * fadeIn * fadeOut;
 
         if (alpha > 0.01) {
-          // Subtle motion streak when traveling fast
           const speed = Math.hypot(x - p.px, y - p.py);
-          if (speed > 2) {
+          if (speed > 2.5) {
             ctx.beginPath();
             ctx.moveTo(p.px, p.py);
             ctx.lineTo(x, y);
             ctx.strokeStyle = isLight
-              ? `rgba(9, 9, 11, ${alpha * 0.28})`
-              : `rgba(255, 255, 255, ${alpha * 0.35})`;
-            ctx.lineWidth = p.r * 0.95;
+              ? `rgba(9, 9, 11, ${alpha * 0.18})`
+              : `rgba(255, 255, 255, ${alpha * 0.22})`;
+            ctx.lineWidth = p.r * 0.85;
             ctx.lineCap = 'round';
             ctx.stroke();
           }
@@ -255,8 +255,8 @@
           ctx.beginPath();
           ctx.arc(x, y, p.r, 0, Math.PI * 2);
           ctx.fillStyle = isLight
-            ? `rgba(9, 9, 11, ${alpha * 0.85})`
-            : `rgba(255, 255, 255, ${alpha})`;
+            ? `rgba(9, 9, 11, ${alpha * 0.72})`
+            : `rgba(255, 255, 255, ${alpha * 0.9})`;
           ctx.fill();
         }
 
