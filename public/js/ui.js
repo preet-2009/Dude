@@ -123,28 +123,6 @@ const UI = (() => {
         </svg>
         Regenerate
       </button>
-      <button class="action-btn like-btn" title="Like" data-reaction="like">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-        </svg>
-      </button>
-      <button class="action-btn dislike-btn" title="Dislike" data-reaction="dislike">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
-        </svg>
-      </button>
-      <button class="action-btn pin-btn" title="Pin message">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 17v5"/>
-          <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
-        </svg>
-      </button>
-      <button class="action-btn speak-btn" title="Speak">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-        </svg>
-      </button>
     `;
 
     bubble.appendChild(content);
@@ -169,42 +147,6 @@ const UI = (() => {
     const regenerateBtn = actions.querySelector('.regenerate-btn');
     regenerateBtn.onclick = () => {
       if (window.regenerateLastResponse) window.regenerateLastResponse();
-    };
-
-    const likeBtn = actions.querySelector('.like-btn');
-    const dislikeBtn = actions.querySelector('.dislike-btn');
-    
-    likeBtn.onclick = async () => {
-      if (messageId) {
-        const isActive = likeBtn.classList.contains('active');
-        await Features.reactToMessage(messageId, isActive ? null : 'like');
-        likeBtn.classList.toggle('active');
-        dislikeBtn.classList.remove('active');
-      }
-    };
-
-    dislikeBtn.onclick = async () => {
-      if (messageId) {
-        const isActive = dislikeBtn.classList.contains('active');
-        await Features.reactToMessage(messageId, isActive ? null : 'dislike');
-        dislikeBtn.classList.toggle('active');
-        likeBtn.classList.remove('active');
-      }
-    };
-
-    const pinBtn = actions.querySelector('.pin-btn');
-    pinBtn.onclick = async () => {
-      if (messageId) {
-        const isPinned = pinBtn.classList.contains('active');
-        await Features.pinMessage(messageId, !isPinned);
-        pinBtn.classList.toggle('active');
-        window.showToast(isPinned ? 'Message unpinned' : '📌 Message pinned');
-      }
-    };
-
-    const speakBtn = actions.querySelector('.speak-btn');
-    speakBtn.onclick = () => {
-      Features.speakText(content.innerText);
     };
 
     scrollToBottom();
