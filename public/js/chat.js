@@ -57,13 +57,11 @@ const Chat = (() => {
         }),
       });
 
-      // Handle non-streaming error responses (credits, auth, etc.)
+      // Handle non-streaming error responses (rate limit, auth, etc.)
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Unknown error' }));
         UI.removeTypingIndicator();
-        if (res.status === 402) {
-          if (window.showNoCredits) window.showNoCredits();
-        } else if (res.status === 429 || err.error === 'rate_limit') {
+        if (res.status === 429 || err.error === 'rate_limit') {
           const firstName = (window._userName || 'buddy').split(' ')[0];
           const { content } = UI.appendAIMessage();
           content.innerHTML = `Ohh ${firstName}! Wait for a while, let me drink water 💧`;
@@ -128,13 +126,6 @@ const Chat = (() => {
 
             if (parsed.done) {
               content.classList.remove('typing-cursor');
-              if (parsed.credits !== undefined && window.updateCreditsUI) {
-                window.updateCreditsUI(parsed.credits);
-              }
-              // Update global usage display
-              if (window.updateGlobalUsageUI) {
-                window.updateGlobalUsageUI();
-              }
               // Auto-title sidebar and save session
               const title = text.slice(0, 45) + (text.length > 45 ? '…' : '');
               Sidebar.updateTitle(sessionId, title || 'New Chat');

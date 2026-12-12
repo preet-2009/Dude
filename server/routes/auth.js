@@ -75,27 +75,9 @@ router.get('/me', (req, res) => {
       name: req.user.name,
       email: req.user.email,
       avatar: req.user.avatar,
-      credits: isOwner ? 999999 : (req.user.credits ?? 200),
       isOwner,
     }
   });
-});
-
-// ── Add credits (after watching ad) ───────────
-router.post('/credits/add', async (req, res) => {
-  if (!req.user) return res.status(401).json({ error: 'Not authenticated' });
-  const { amount } = req.body;
-  if (!amount || amount <= 0) return res.status(400).json({ error: 'Invalid amount' });
-  try {
-    const { rows } = await pool.query(
-      'UPDATE users SET credits = credits + $1 WHERE id = $2 RETURNING credits',
-      [amount, req.user.id]
-    );
-    req.user.credits = rows[0].credits;
-    res.json({ credits: rows[0].credits });
-  } catch (e) {
-    res.status(500).json({ error: 'Failed to add credits' });
-  }
 });
 
 module.exports = router;

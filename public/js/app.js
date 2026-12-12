@@ -1,7 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
 
   // ── Auth check & load user ─────────────────
-  let currentCredits = 0;
   let isOwner = false;
   try {
     const res = await fetch('/auth/me');
@@ -24,9 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const welcomeUserName = document.getElementById('welcomeUserName');
     if (welcomeUserName) welcomeUserName.textContent = firstName;
 
-    currentCredits = user.credits ?? 200;
     isOwner = user.isOwner || false;
-    updateCreditsUI(currentCredits, isOwner);
 
     if (isOwner && userNameEl) {
       userNameEl.innerHTML = `${user.name || 'Owner'} <span class="owner-badge">👑</span>`;
@@ -53,46 +50,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     location.href = '/login';
     return;
   }
-
-  // ── Credits UI ─────────────────────────────
-  function updateCreditsUI(n, owner) {
-    currentCredits = n;
-    isOwner = owner;
-    const countSmall = document.getElementById('creditsCountSmall');
-    const countTop = document.getElementById('creditsCountTop');
-    const displayValue = owner ? '∞' : n;
-    if (countSmall) countSmall.textContent = displayValue;
-    if (countTop) countTop.textContent = displayValue;
-  }
-
-  // ── Global Usage UI ────────────────────────
-  async function updateGlobalUsageUI() {
-    try {
-      const res = await fetch('/api/chat/global-usage');
-      const data = await res.json();
-      const globalUsageCount = document.getElementById('globalUsageCount');
-      if (globalUsageCount) {
-        // Format number with commas for readability
-        const formatted = data.creditsUsed.toLocaleString();
-        globalUsageCount.textContent = formatted;
-      }
-    } catch (err) {
-      console.error('Failed to fetch global usage:', err);
-    }
-  }
-
-  // Update global usage on load and every 30 seconds
-  updateGlobalUsageUI();
-  setInterval(updateGlobalUsageUI, 30000);
-
-  // Expose so chat.js can call it
-  window.updateCreditsUI = updateCreditsUI;
-  window.updateGlobalUsageUI = updateGlobalUsageUI;
-  window.getCurrentCredits = () => currentCredits;
-  window.showNoCredits = () => {
-    const overlay = document.getElementById('noCreditsOverlay');
-    if (overlay) overlay.style.display = 'flex';
-  };
 
   // ── Init sidebar — always start fresh new chat on load ──
   try {
@@ -339,87 +296,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (helpIconBtn) helpIconBtn.addEventListener('click', openHelpModal);
   if (helpBtnTop) helpBtnTop.addEventListener('click', openHelpModal);
   if (helpModalClose) helpModalClose.addEventListener('click', closeHelpModal);
-
-  // ── Ad Modal ───────────────────────────────
-  const adOverlay    = document.getElementById('adModalOverlay');
-  const adTimerFill  = document.getElementById('adTimerFill');
-  const adTimerText  = document.getElementById('adTimerText');
-  const claimBtn     = document.getElementById('claimBtn');
-  let adTimer        = null;
-
-  function openAdModal() {
-    console.log('Opening ad modal');
-    if (!adOverlay) return;
-    adOverlay.style.display = 'flex';
-    if (claimBtn) claimBtn.disabled = true;
-    if (adTimerFill) adTimerFill.style.width = '0%';
-    let seconds = 15;
-    if (adTimerText) adTimerText.textContent = seconds + 's';
-
-    adTimer = setInterval(() => {
-      seconds--;
-      const pct = ((15 - seconds) / 15) * 100;
-      if (adTimerFill) adTimerFill.style.width = pct + '%';
-      if (adTimerText) adTimerText.textContent = seconds > 0 ? seconds + 's' : 'Done!';
-      if (seconds <= 0) {
-        clearInterval(adTimer);
-        if (claimBtn) claimBtn.disabled = false;
-      }
-    }, 1000);
-  }
-
-  function closeAdModal() {
-    if (adOverlay) adOverlay.style.display = 'none';
-    if (adTimer) clearInterval(adTimer);
-  }
-
-  // Watch ad button and buy credits button
-  const watchAdBtn = document.getElementById('watchAdBtn');
-  const buyCreditsBtn = document.getElementById('buyCreditsBtn');
-  const adModalClose = document.getElementById('adModalClose');
-  
-  if (watchAdBtn) watchAdBtn.addEventListener('click', openAdModal);
-  if (buyCreditsBtn) buyCreditsBtn.addEventListener('click', openAdModal);
-  if (adModalClose) adModalClose.addEventListener('click', closeAdModal);
-
-  if (claimBtn) {
-    claimBtn.addEventListener('click', async () => {
-      claimBtn.disabled = true;
-      claimBtn.textContent = 'Claiming…';
-      try {
-        const res = await fetch('/auth/credits/add', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: 20 }),
-        });
-        const data = await res.json();
-        updateCreditsUI(data.credits, isOwner);
-        closeAdModal();
-        showToast('🎉 +20 credits added!');
-      } catch {
-        claimBtn.disabled = false;
-        claimBtn.textContent = 'Claim 20 Credits';
-      }
-    });
-  }
-
-  // No credits modal
-  const noCreditsOverlay = document.getElementById('noCreditsOverlay');
-  const noCreditsClose = document.getElementById('noCreditsClose');
-  const noCreditsWatchBtn = document.getElementById('noCreditsWatchBtn');
-  
-  if (noCreditsClose) {
-    noCreditsClose.addEventListener('click', () => {
-      if (noCreditsOverlay) noCreditsOverlay.style.display = 'none';
-    });
-  }
-  
-  if (noCreditsWatchBtn) {
-    noCreditsWatchBtn.addEventListener('click', () => {
-      if (noCreditsOverlay) noCreditsOverlay.style.display = 'none';
-      openAdModal();
-    });
-  }
 
   // ── Toast ──────────────────────────────────
   function showToast(msg) {

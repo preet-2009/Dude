@@ -86,32 +86,7 @@
         <span class="topbar-title">DUDE AI</span>
       </div>
 
-      <div class="topbar-right">
-        <div class="global-usage-display" id="globalUsageDisplay" title="Global credits used today by all users">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 6v6l4 2"/>
-          </svg>
-          <span id="globalUsageCount">—</span>
-          <span class="usage-label">used today</span>
-        </div>
-        <div class="credits-display" id="creditsDisplay">
-          <div class="credits-info">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
-            <span id="creditsCountTop">—</span>
-            <span class="credits-label">credits</span>
-          </div>
-          <button class="buy-credits-btn" id="buyCreditsBtn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            Buy More
-          </button>
-        </div>
-      </div>
+      <div class="topbar-right"></div>
     </header>
 
     <div class="messages" id="messages">
@@ -324,46 +299,6 @@
     </div>
   </main>
 
-  <!-- AD MODAL -->
-  <div class="ad-modal-overlay" id="adModalOverlay" style="display:none">
-    <div class="ad-modal">
-      <div class="ad-modal-header">
-        <span>Watch Ad — Earn 20 Credits</span>
-        <button class="icon-btn" id="adModalClose">✕</button>
-      </div>
-      <div class="ad-modal-body">
-        <div class="ad-placeholder">
-          <div class="ad-placeholder-inner">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#DFFF00" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-            <p>Ad opened in a new tab</p>
-            <p class="ad-sub">Please wait for the timer to complete, then claim your credits.</p>
-          </div>
-        </div>
-        <div class="ad-timer-row">
-          <div class="ad-timer-bar"><div class="ad-timer-fill" id="adTimerFill"></div></div>
-          <span id="adTimerText">5s</span>
-        </div>
-        <button class="btn-claim" id="claimBtn" disabled>Claim 20 Credits</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- OUT OF CREDITS MODAL -->
-  <div class="ad-modal-overlay" id="noCreditsOverlay" style="display:none">
-    <div class="ad-modal">
-      <div class="ad-modal-header">
-        <span>⚡ Out of Credits</span>
-        <button class="icon-btn" id="noCreditsClose">✕</button>
-      </div>
-      <div class="ad-modal-body" style="text-align:center;padding:24px 20px">
-        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#DFFF00" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <h3 style="margin:14px 0 6px;color:#BFC0C0">You're out of credits</h3>
-        <p style="color:#8a8b8b;font-size:14px;margin-bottom:20px">Watch a short ad to earn 20 credits and keep chatting.</p>
-        <button class="btn-claim" id="noCreditsWatchBtn">▶ Watch Ad — Get 20 Credits</button>
-      </div>
-    </div>
-  </div>
-
   <!-- DELETE CONFIRM MODAL -->
   <div class="ad-modal-overlay" id="deleteConfirmOverlay" style="display:none">
     <div class="ad-modal" style="max-width:340px">
@@ -404,11 +339,6 @@
             <li><strong>Copy Responses:</strong> Click the copy button on any AI message</li>
             <li><strong>View History:</strong> Access past conversations from the history button</li>
           </ul>
-        </div>
-
-        <div class="help-section">
-          <h3>Credits System</h3>
-          <p>Each message costs 5 credits. Watch a short ad to earn 20 credits instantly, or upgrade for unlimited access!</p>
         </div>
 
         <div class="help-section">

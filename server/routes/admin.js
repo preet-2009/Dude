@@ -22,7 +22,6 @@ router.get('/users', requireAdmin, async (req, res) => {
         u.email,
         u.name,
         u.avatar,
-        u.credits,
         u.created_at,
         COUNT(DISTINCT cs.id) as total_chats,
         COUNT(cm.id) as total_messages

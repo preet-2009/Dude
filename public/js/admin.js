@@ -54,7 +54,6 @@ async function loadUsers() {
             <tr>
               <th>Name</th>
               <th>Email</th>
-              <th>Credits</th>
               <th>Chats</th>
               <th>Messages</th>
               <th>Joined</th>
@@ -66,7 +65,6 @@ async function loadUsers() {
               <tr>
                 <td>${escapeHtml(user.name || 'N/A')}</td>
                 <td>${escapeHtml(user.email)}</td>
-                <td>${user.credits || 0}</td>
                 <td>${user.total_chats || 0}</td>
                 <td>${user.total_messages || 0}</td>
                 <td>${new Date(user.created_at).toLocaleDateString()}</td>

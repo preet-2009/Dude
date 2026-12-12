@@ -56,23 +56,6 @@ router.post('/send', async (req, res) => {
   }
 
   try {
-    // Check credits (owner has infinite)
-    const isOwner = req.user.email === 'preet.shaileshbhai.desai1@gmail.com';
-    
-    // Try to get credits, default to 100 if column doesn't exist yet
-    let credits = 100;
-    try {
-      const { rows: userRows } = await pool.query('SELECT credits FROM users WHERE id = $1', [req.user.id]);
-      credits = userRows[0]?.credits ?? 100;
-    } catch (creditsErr) {
-      // Column might not exist yet, use default
-      console.log('Credits column not found, using default');
-    }
-    
-    if (!isOwner && credits < 5) {
-      return res.status(402).json({ error: 'Not enough credits. Watch an ad to earn more!' });
-    }
-
     // Ensure session exists and belongs to the authenticated user
     await pool.query(
       `INSERT INTO chat_sessions (id, user_id) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING`,
@@ -194,30 +177,7 @@ router.post('/send', async (req, res) => {
       );
     }
 
-    // Deduct 5 credits only after a successful reply (skip for owner)
-    let remainingCredits = credits;
-    if (!isOwner && fullText) {
-      try {
-        const { rows: creditRows } = await pool.query(
-          'UPDATE users SET credits = GREATEST(credits - 5, 0) WHERE id = $1 RETURNING credits',
-          [req.user.id]
-        );
-        remainingCredits = creditRows[0]?.credits ?? credits;
-
-        // Track global credit usage
-        await pool.query(
-          `INSERT INTO global_credit_usage (date, credits_used) 
-           VALUES (CURRENT_DATE, 5) 
-           ON CONFLICT (date) 
-           DO UPDATE SET credits_used = global_credit_usage.credits_used + 5`
-        );
-      } catch (creditErr) {
-        // Credits column might not exist yet
-        console.log('Could not update credits:', creditErr.message);
-      }
-    }
-
-    res.write(`data: ${JSON.stringify({ done: true, credits: remainingCredits })}\n\n`);
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
     res.end();
   } catch (err) {
     console.error('Send error:', err.message);
@@ -326,23 +286,6 @@ router.post('/upload', upload.single('file'), async (req, res) => {
     console.error('Upload error:', err.message);
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     res.status(500).json({ error: 'Failed to process file' });
-  }
-});
-
-// ─────────────────────────────────────────────
-// GET /api/chat/global-usage
-// Returns global credit usage for today
-// ─────────────────────────────────────────────
-router.get('/global-usage', async (req, res) => {
-  try {
-    const { rows } = await pool.query(
-      `SELECT credits_used FROM global_credit_usage WHERE date = CURRENT_DATE`
-    );
-    const creditsUsed = rows[0]?.credits_used || 0;
-    res.json({ creditsUsed });
-  } catch (err) {
-    console.error('Global usage error:', err.message);
-    res.json({ creditsUsed: 0 });
   }
 });
 
