@@ -675,18 +675,3 @@ function useChip(el) {
   }
 
   console.log('All settings features initialized');
-
-
-  // ── IMAGE GENERATION ───────────────────────
-  const imageGenBtn = document.getElementById('imageGenBtn');
-
-  if (imageGenBtn) {
-    imageGenBtn.addEventListener('click', () => {
-      const input = document.getElementById('messageInput');
-      input.value = '/image ';
-      input.focus();
-      showToast('💡 Type your image prompt after /image');
-    });
-  }
-
-  console.log('Image generation initialized');

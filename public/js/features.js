@@ -528,53 +528,6 @@ const Features = (() => {
   // ─────────────────────────────────────────────
   // INITIALIZE
   // ─────────────────────────────────────────────
-  // ─────────────────────────────────────────────
-  // IMAGE GENERATION
-  // ─────────────────────────────────────────────
-  async function generateImage(prompt, model) {
-    try {
-      const res = await fetch('/api/ai/generate-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, model }),
-      });
-
-      if (!res.ok) {
-        const error = await res.json().catch(() => ({ error: `HTTP ${res.status}: ${res.statusText}` }));
-        console.error('Image generation API error:', error);
-        
-        if (error.retry) {
-          // Model is loading, retry after 3 seconds
-          console.log('Model loading, retrying in 3 seconds...');
-          await new Promise(resolve => setTimeout(resolve, 3000));
-          return generateImage(prompt, model);
-        }
-        throw new Error(error.error || error.detail || 'Failed to generate image');
-      }
-
-      return await res.json();
-    } catch (err) {
-      console.error('Image generation error:', err);
-      throw err;
-    }
-  }
-
-  async function getImageModels() {
-    try {
-      const res = await fetch('/api/ai/image-models');
-      if (!res.ok) return [];
-      return await res.json();
-    } catch (err) {
-      console.error('Get models error:', err);
-      return [];
-    }
-  }
-
-
-
-  // ─────────────────────────────────────────────
-  // INITIALIZE
-  // ─────────────────────────────────────────────
   function init() {
     initVoice();
     initKeyboardShortcuts();
@@ -610,8 +563,6 @@ const Features = (() => {
     uploadAllFiles,
     saveContextMemory,
     getContextMemory,
-    generateImage,
-    getImageModels,
   };
 })();
 

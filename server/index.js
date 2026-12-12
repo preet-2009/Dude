@@ -10,7 +10,6 @@ const chatRoutes = require('./routes/chat');
 const authRoutes = require('./routes/auth');
 const featuresRoutes = require('./routes/features');
 const exportRoutes = require('./routes/export');
-const aiFeaturesRoutes = require('./routes/ai-features');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
@@ -61,7 +60,6 @@ app.use('/auth', authRoutes);
 app.use('/api/chat', requireAuth, chatRoutes);
 app.use('/api/features', requireAuth, featuresRoutes);
 app.use('/api/export', requireAuth, exportRoutes);
-app.use('/api/ai', requireAuth, aiFeaturesRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Health check endpoint
@@ -71,8 +69,7 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString(),
     features: {
       database: 'connected',
-      ai: process.env.GROQ_API_KEY ? 'configured' : 'missing',
-      imageGen: process.env.TOGETHER_API_KEY || process.env.OPENAI_API_KEY ? 'configured' : 'missing'
+      ai: process.env.GROQ_API_KEY ? 'configured' : 'missing'
     }
   });
 });
