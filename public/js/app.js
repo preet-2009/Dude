@@ -386,14 +386,6 @@ function useChip(el) {
 
   // ── NEW FEATURES INTEGRATION ───────────────
 
-  // Theme toggle
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      Features.toggleTheme();
-    });
-  }
-
   // Search button
   const searchBtn = document.getElementById('searchBtn');
   const searchBar = document.getElementById('searchBar');
@@ -505,14 +497,6 @@ function useChip(el) {
           <div class="shortcut-keys">
             <span class="key">Ctrl</span>
             <span class="key">E</span>
-          </div>
-        </div>
-        <div class="shortcut-item">
-          <span class="shortcut-action">Toggle Theme</span>
-          <div class="shortcut-keys">
-            <span class="key">Ctrl</span>
-            <span class="key">Shift</span>
-            <span class="key">T</span>
           </div>
         </div>
         <div class="shortcut-item">

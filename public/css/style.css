@@ -960,13 +960,6 @@ body {
   height: 100%;
   opacity: 0.95;
 }
-[data-theme="light"] .snow-cap {
-  opacity: 0.65;
-  filter: drop-shadow(0 -1px 4px rgba(9, 9, 11, 0.12));
-}
-[data-theme="light"] .frost-corner {
-  opacity: 0.25;
-}
 .input-box:focus-within {
   border-color: var(--border2);
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36), 0 0 0 3px var(--accent-dim);
@@ -1044,12 +1037,6 @@ textarea#messageInput::placeholder { color: var(--text3); }
 }
 
 
-
-/* Theme icons */
-[data-theme="dark"]  .sun-icon  { display: block; }
-[data-theme="dark"]  .moon-icon { display: none; }
-[data-theme="light"] .sun-icon  { display: none; }
-[data-theme="light"] .moon-icon { display: block; }
 
 /* ── Responsive ────────────────────────────── */
 /* History Sidebar */
@@ -1564,91 +1551,6 @@ body[data-chat-style="spacious"] .bubble {
   line-height: 1.8;
 }
 
-
-/* ── Light Theme (Snow White & Pure Black) ──── */
-[data-theme="light"] {
-  --bg:         #fafafa;
-  --bg2:        #ffffff;
-  --bg3:        #f2f2f5;
-  --bg4:        #e4e4e7;
-  --sidebar-bg: #ffffff;
-  --border:     rgba(9, 9, 11, 0.09);
-  --border2:    rgba(9, 9, 11, 0.22);
-  --text:       #09090b;
-  --text2:      #52525b;
-  --text3:      #8a8a96;
-  --accent:     #09090b;
-  --accent-2:   #27272a;
-  --accent-dim: rgba(9, 9, 11, 0.06);
-  --accent-glow:rgba(9, 9, 11, 0.14);
-  --grad:       linear-gradient(135deg, #18181b 0%, #09090b 100%);
-  --user-bubble:#f2f2f5;
-  --scrollbar:  #d4d4d8;
-  --cyan:       #09090b;
-}
-
-[data-theme="light"] .app-bg {
-  background:
-    radial-gradient(ellipse 65% 42% at 50% 0%, rgba(9, 9, 11, 0.04), transparent 72%),
-    #fafafa;
-}
-
-[data-theme="light"] .topbar {
-  background: rgba(250, 250, 250, 0.88);
-}
-
-[data-theme="light"] .brand-pill {
-  background: #ffffff;
-}
-
-[data-theme="light"] .topbar-title {
-  color: #09090b;
-}
-
-[data-theme="light"] .input-container {
-  background: linear-gradient(180deg, transparent 0%, rgba(250, 250, 250, 0.88) 38%, rgba(250, 250, 250, 0.98) 100%);
-}
-
-[data-theme="light"] .starter-card {
-  background: #ffffff;
-  box-shadow: 0 2px 10px rgba(9, 9, 11, 0.04);
-}
-
-[data-theme="light"] .starter-card:hover {
-  background: #f8f8fa;
-  border-color: rgba(9, 9, 11, 0.26);
-}
-
-[data-theme="light"] .starter-icon.icon-gold {
-  background: rgba(9, 9, 11, 0.05);
-  color: #09090b;
-  border-color: rgba(9, 9, 11, 0.14);
-}
-
-[data-theme="light"] .message-row.ai .bubble {
-  background: #ffffff;
-}
-
-[data-theme="light"] .ai-avatar,
-[data-theme="light"] .send-btn {
-  background: #09090b;
-  color: #ffffff;
-}
-
-[data-theme="light"] .presence-dot {
-  background: #09090b;
-  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.12);
-}
-
-[data-theme="light"] .aurora-orb {
-  opacity: 0.04;
-}
-
-[data-theme="light"] .welcome h2 span {
-  background: linear-gradient(135deg, #09090b 0%, #3f3f46 65%, #71717a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
 
 /* ── Message Actions ───────────────────────── */
 .message-actions {

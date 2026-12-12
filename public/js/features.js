@@ -275,43 +275,6 @@ const Features = (() => {
   }
 
   // ─────────────────────────────────────────────
-  // THEME TOGGLE
-  // ─────────────────────────────────────────────
-  async function toggleTheme() {
-    if (window.DotMorph) {
-      window.DotMorph.burst(document.getElementById('themeToggleBtn'), 90);
-    }
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    const newTheme = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    
-    try {
-      await fetch('/api/features/theme', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ theme: newTheme }),
-      });
-    } catch (err) {
-      console.error('Theme save error:', err);
-    }
-  }
-
-  async function loadTheme() {
-    try {
-      const res = await fetch('/api/features/theme');
-      if (res.ok) {
-        const { theme } = await res.json();
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
-      }
-    } catch (err) {
-      const saved = localStorage.getItem('theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', saved);
-    }
-  }
-
-  // ─────────────────────────────────────────────
   // EXPORT CHAT
   // ─────────────────────────────────────────────
   function exportChat(sessionId, format) {
@@ -477,12 +440,6 @@ const Features = (() => {
         }
       }
       
-      // Ctrl/Cmd + Shift + T: Toggle theme
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'T') {
-        e.preventDefault();
-        toggleTheme();
-      }
-      
       // Escape: Stop generation
       if (e.key === 'Escape' && currentStream) {
         e.preventDefault();
@@ -529,9 +486,10 @@ const Features = (() => {
   // INITIALIZE
   // ─────────────────────────────────────────────
   function init() {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    localStorage.removeItem('theme');
     initVoice();
     initKeyboardShortcuts();
-    loadTheme();
   }
 
   return {
@@ -551,8 +509,6 @@ const Features = (() => {
     setPrivateMode,
     setAutoDelete,
     pinSession,
-    toggleTheme,
-    loadTheme,
     exportChat,
     exportChatPDF,
     stopGeneration,
