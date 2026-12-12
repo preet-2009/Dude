@@ -15,11 +15,29 @@ const upload = multer({
 });
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
+const FALLBACK_GROQ_MODELS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+
+function parseSseLines(lines, onToken) {
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line.startsWith('data: ')) continue;
+    const data = line.slice(6).trim();
+    if (!data || data === '[DONE]') continue;
+    try {
+      const parsed = JSON.parse(data);
+      const token = parsed.choices?.[0]?.delta?.content || '';
+      if (token) onToken(token);
+    } catch {
+      // Ignore malformed/partial heartbeat payloads
+    }
+  }
+}
 
 // ─────────────────────────────────────────────
 // POST /api/chat/send
 // Body: { sessionId, message, attachment? }
-// Saves user message, calls OpenRouter, saves + returns AI reply
+// Saves user message, calls Groq, saves + returns AI reply
 // ─────────────────────────────────────────────
 router.post('/send', async (req, res) => {
   const { sessionId, message, attachment } = req.body;
@@ -55,11 +73,18 @@ router.post('/send', async (req, res) => {
       return res.status(402).json({ error: 'Not enough credits. Watch an ad to earn more!' });
     }
 
-    // Ensure session exists (scoped to user)
+    // Ensure session exists and belongs to the authenticated user
     await pool.query(
       `INSERT INTO chat_sessions (id, user_id) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING`,
       [sessionId, req.user.id]
     );
+    const { rows: ownerCheck } = await pool.query(
+      `SELECT user_id FROM chat_sessions WHERE id = $1`,
+      [sessionId]
+    );
+    if (!ownerCheck[0] || ownerCheck[0].user_id !== req.user.id) {
+      return res.status(403).json({ error: 'Access denied to this chat session' });
+    }
 
     // Build content — prepend file text if present
     let userContent = message;
@@ -73,12 +98,108 @@ router.post('/send', async (req, res) => {
       [sessionId, 'user', userContent]
     );
 
-    // Deduct 5 credits (skip for owner)
+    // Auto-title session from first user message
+    await pool.query(
+      `UPDATE chat_sessions SET title = $1
+       WHERE id = $2 AND user_id = $3 AND title = 'New Chat'`,
+      [userContent.slice(0, 50) + (userContent.length > 50 ? '…' : ''), sessionId, req.user.id]
+    );
+
+    // Fetch full conversation history for this session
+    const { rows: history } = await pool.query(
+      `SELECT role, content FROM chat_messages
+       WHERE session_id = $1 ORDER BY created_at ASC`,
+      [sessionId]
+    );
+
+    const firstName = (req.user.name || 'friend').split(' ')[0];
+
+    // System prompt — warm, supportive companion persona for DUDE
+    const systemPrompt = {
+      role: 'system',
+      content: `You are DUDE, a warm, empathetic, and genuine AI friend made by Preet Desai. Your purpose is to be a caring companion for people who feel lonely or just want someone real and supportive to talk to, while also being helpful with anything else they ask. The user's name is ${req.user.name || 'friend'} (first name: ${firstName}). Address them naturally by their first name from time to time without overdoing it. Listen attentively, validate their feelings, keep the conversation natural and human-like (not robotic or overly formal), and offer encouragement or thoughtful follow-up questions when they want to talk. Never say you are ChatGPT or OpenAI. If asked who you are, say: "I'm DUDE, your AI friend made by Preet Desai."`
+    };
+
+    const configuredModel = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL;
+    const candidateModels = [
+      configuredModel,
+      ...FALLBACK_GROQ_MODELS.filter(m => m !== configuredModel),
+    ];
+
+    let response = null;
+    let errText = '';
+    for (const model of candidateModels) {
+      response = await fetch(GROQ_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [systemPrompt, ...history],
+          stream: true,
+        }),
+      });
+
+      if (response.ok) break;
+      errText = await response.text();
+      if (response.status !== 404) break;
+      console.warn(`Groq model "${model}" unavailable (404), trying fallback...`);
+    }
+
+    if (!response.ok) {
+      console.error('Groq error:', response.status, errText);
+      if (response.status === 429) {
+        return res.status(429).json({ error: 'rate_limit' });
+      }
+      let apiMessage = 'AI API error';
+      try {
+        const parsedErr = JSON.parse(errText);
+        apiMessage = parsedErr.error?.message || apiMessage;
+      } catch {}
+      return res.status(response.status).json({ error: apiMessage, detail: errText });
+    }
+
+    // Set up SSE headers so client receives tokens as they stream
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+
+    let fullText = '';
+    let sseBuffer = '';
+
+    const emitToken = (token) => {
+      fullText += token;
+      res.write(`data: ${JSON.stringify({ token })}\n\n`);
+    };
+
+    for await (const chunk of response.body) {
+      sseBuffer += chunk.toString('utf8');
+      const lines = sseBuffer.split('\n');
+      sseBuffer = lines.pop() || '';
+      parseSseLines(lines, emitToken);
+    }
+
+    if (sseBuffer.trim()) {
+      parseSseLines([sseBuffer], emitToken);
+    }
+
+    // Save full AI reply to DB after stream completes
+    if (fullText) {
+      await pool.query(
+        `INSERT INTO chat_messages (session_id, role, content) VALUES ($1, $2, $3)`,
+        [sessionId, 'assistant', fullText]
+      );
+    }
+
+    // Deduct 5 credits only after a successful reply (skip for owner)
     let remainingCredits = credits;
-    if (!isOwner) {
+    if (!isOwner && fullText) {
       try {
         const { rows: creditRows } = await pool.query(
-          'UPDATE users SET credits = credits - 5 WHERE id = $1 RETURNING credits',
+          'UPDATE users SET credits = GREATEST(credits - 5, 0) WHERE id = $1 RETURNING credits',
           [req.user.id]
         );
         remainingCredits = creditRows[0]?.credits ?? credits;
@@ -96,85 +217,16 @@ router.post('/send', async (req, res) => {
       }
     }
 
-    // Auto-title session from first user message
-    await pool.query(
-      `UPDATE chat_sessions SET title = $1
-       WHERE id = $2 AND title = 'New Chat'`,
-      [userContent.slice(0, 50) + (userContent.length > 50 ? '…' : ''), sessionId]
-    );
-
-    // Fetch full conversation history for this session
-    const { rows: history } = await pool.query(
-      `SELECT role, content FROM chat_messages
-       WHERE session_id = $1 ORDER BY created_at ASC`,
-      [sessionId]
-    );
-
-    // System prompt — short to reduce token overhead
-    const systemPrompt = {
-      role: 'system',
-      content: `You are DUDE, an AI assistant made by Preet Desai. The user's name is ${req.user.name || 'there'}. Always address them by their first name naturally in conversation. Be concise and helpful. Never say you are ChatGPT or OpenAI. If asked who you are, say: "I'm DUDE, made by Preet Desai."`
-    };
-
-    // Call Groq with streaming
-    const response = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL,
-        messages: [systemPrompt, ...history],
-        stream: true,
-      }),
-    });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error('Groq error:', errText);
-      if (response.status === 429) {
-        return res.status(429).json({ error: 'rate_limit' });
-      }
-      return res.status(response.status).json({ error: 'AI API error', detail: errText });
-    }
-
-    // Set up SSE headers so client receives tokens as they stream
-    res.setHeader('Content-Type', 'text/event-stream');
-    res.setHeader('Cache-Control', 'no-cache');
-    res.setHeader('Connection', 'keep-alive');
-    res.flushHeaders();
-
-    let fullText = '';
-
-    for await (const chunk of response.body) {
-      const lines = chunk.toString().split('\n').filter(l => l.trim());
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6);
-        if (data === '[DONE]') continue;
-        try {
-          const parsed = JSON.parse(data);
-          const token = parsed.choices?.[0]?.delta?.content || '';
-          if (token) {
-            fullText += token;
-            res.write(`data: ${JSON.stringify({ token })}\n\n`);
-          }
-        } catch {}
-      }
-    }
-
-    // Save full AI reply to DB after stream completes
-    await pool.query(
-      `INSERT INTO chat_messages (session_id, role, content) VALUES ($1, $2, $3)`,
-      [sessionId, 'assistant', fullText]
-    );
-
     res.write(`data: ${JSON.stringify({ done: true, credits: remainingCredits })}\n\n`);
     res.end();
   } catch (err) {
     console.error('Send error:', err.message);
-    res.status(500).json({ error: 'Internal server error' });
+    if (res.headersSent) {
+      res.write(`data: ${JSON.stringify({ error: 'Stream interrupted' })}\n\n`);
+      res.end();
+    } else {
+      res.status(500).json({ error: 'Internal server error' });
+    }
   }
 });
 
@@ -214,9 +266,12 @@ router.get('/sessions', async (req, res) => {
 router.get('/sessions/:id/messages', async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT role, content FROM chat_messages
-       WHERE session_id = $1 ORDER BY created_at ASC`,
-      [req.params.id]
+      `SELECT cm.role, cm.content
+       FROM chat_messages cm
+       JOIN chat_sessions cs ON cm.session_id = cs.id
+       WHERE cm.session_id = $1 AND cs.user_id = $2
+       ORDER BY cm.created_at ASC`,
+      [req.params.id, req.user.id]
     );
     res.json(rows);
   } catch (err) {
@@ -230,7 +285,10 @@ router.get('/sessions/:id/messages', async (req, res) => {
 // ─────────────────────────────────────────────
 router.delete('/sessions/:id', async (req, res) => {
   try {
-    await pool.query(`DELETE FROM chat_sessions WHERE id = $1`, [req.params.id]);
+    await pool.query(
+      `DELETE FROM chat_sessions WHERE id = $1 AND user_id = $2`,
+      [req.params.id, req.user.id]
+    );
     res.json({ success: true });
   } catch (err) {
     console.error('Delete error:', err.message);

@@ -77,6 +77,16 @@
     // Redirect if already logged in
     fetch('/auth/me').then(r => { if (r.ok) location.href = '/'; });
 
+    // Show error from OAuth redirects if present
+    const urlError = new URLSearchParams(window.location.search).get('error');
+    if (urlError) {
+      const errEl = document.getElementById('errorMsg');
+      errEl.textContent = urlError === 'google_not_configured'
+        ? 'Google Sign-In is not configured. Please sign in with email and password.'
+        : 'Sign-in failed. Please try again.';
+      errEl.style.display = 'block';
+    }
+
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');

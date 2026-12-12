@@ -1,8 +1,14 @@
 const { Pool } = require('pg');
 
+const connectionString = process.env.DATABASE_URL || '';
+const useSSL =
+  process.env.NODE_ENV === 'production' ||
+  connectionString.includes('sslmode=require') ||
+  connectionString.includes('neon.tech');
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false },
+  connectionString,
+  ssl: useSSL ? { rejectUnauthorized: false } : false,
 });
 
 async function initDB() {

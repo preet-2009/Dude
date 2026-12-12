@@ -12,28 +12,39 @@ passport.deserializeUser(async (id, done) => {
   } catch (e) { done(e); }
 });
 
-// Google OAuth strategy
-passport.use(new GoogleStrategy({
-  clientID:     process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL:  process.env.GOOGLE_CALLBACK_URL,
-}, async (accessToken, refreshToken, profile, done) => {
-  try {
-    const email = profile.emails?.[0]?.value;
-    const avatar = profile.photos?.[0]?.value;
-    const name = profile.displayName;
+const isGoogleAuthEnabled = Boolean(
+  process.env.GOOGLE_CLIENT_ID &&
+  process.env.GOOGLE_CLIENT_SECRET &&
+  process.env.GOOGLE_CLIENT_ID !== 'your-google-client-id' &&
+  process.env.GOOGLE_CLIENT_SECRET !== 'your-google-client-secret'
+);
 
-    // Upsert user
-    const { rows } = await pool.query(`
-      INSERT INTO users (google_id, email, name, avatar)
-      VALUES ($1, $2, $3, $4)
-      ON CONFLICT (google_id) DO UPDATE SET name=$3, avatar=$4
-      RETURNING *
-    `, [profile.id, email, name, avatar]);
+// Google OAuth strategy (only register when credentials are configured)
+if (isGoogleAuthEnabled) {
+  passport.use(new GoogleStrategy({
+    clientID:     process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    callbackURL:  process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3000/auth/google/callback',
+  }, async (accessToken, refreshToken, profile, done) => {
+    try {
+      const email = profile.emails?.[0]?.value;
+      const avatar = profile.photos?.[0]?.value;
+      const name = profile.displayName;
 
-    done(null, rows[0]);
-  } catch (e) { done(e); }
-}));
+      // Upsert user
+      const { rows } = await pool.query(`
+        INSERT INTO users (google_id, email, name, avatar)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT (google_id) DO UPDATE SET name=$3, avatar=$4
+        RETURNING *
+      `, [profile.id, email, name, avatar]);
+
+      done(null, rows[0]);
+    } catch (e) { done(e); }
+  }));
+} else {
+  console.log('ℹ️ Google OAuth not configured; email/password login remains active.');
+}
 
 // Email/password helpers
 async function registerUser(name, email, password) {
@@ -52,4 +63,4 @@ async function loginUser(email, password) {
   return match ? rows[0] : null;
 }
 
-module.exports = { passport, registerUser, loginUser };
+module.exports = { passport, registerUser, loginUser, isGoogleAuthEnabled };

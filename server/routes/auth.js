@@ -1,20 +1,27 @@
 const express = require('express');
 const router = express.Router();
-const { passport, registerUser, loginUser } = require('../auth');
+const { passport, registerUser, loginUser, isGoogleAuthEnabled } = require('../auth');
 const { pool } = require('../db');
 
 // ── Google OAuth ──────────────────────────────
 router.get('/google', (req, res, next) => {
+  if (!isGoogleAuthEnabled) {
+    return res.redirect('/login?error=google_not_configured');
+  }
   passport.authenticate('google', {
     scope: ['profile', 'email'],
     prompt: 'select_account',
   })(req, res, next);
 });
 
-router.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login?error=google' }),
-  (req, res) => res.redirect('/')
-);
+router.get('/google/callback', (req, res, next) => {
+  if (!isGoogleAuthEnabled) {
+    return res.redirect('/login?error=google_not_configured');
+  }
+  passport.authenticate('google', { failureRedirect: '/login?error=google' })(req, res, () => {
+    res.redirect('/');
+  });
+});
 
 // ── Email Register ────────────────────────────
 router.post('/register', async (req, res) => {
