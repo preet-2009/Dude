@@ -1,24 +1,24 @@
-/* ── Variables (Matte Black & Goldish Brown) ─ */
+/* ── Variables (Pure Black & Snow White) ───── */
 :root {
-  --bg:         #0d0c0b;
-  --bg2:        #161411;
-  --bg3:        #1f1c17;
-  --bg4:        #2a251e;
-  --sidebar-bg: #12100e;
-  --border:     rgba(200, 147, 74, 0.14);
-  --border2:    rgba(200, 147, 74, 0.34);
-  --text:       #f2ede4;
-  --text2:      #a89d8c;
-  --text3:      #6f6557;
-  --accent:     #c8934a;
-  --accent-2:   #ebd197;
-  --accent-3:   #9c6b30;
-  --cyan:       #c8934a;
-  --accent-dim: rgba(200, 147, 74, 0.12);
-  --accent-glow:rgba(200, 147, 74, 0.24);
-  --grad:       linear-gradient(135deg, #ebd197 0%, #c8934a 52%, #8e5d25 100%);
-  --user-bubble:#211d17;
-  --scrollbar:  #342e25;
+  --bg:         #050505;
+  --bg2:        #0e0e10;
+  --bg3:        #18181b;
+  --bg4:        #242428;
+  --sidebar-bg: #080809;
+  --border:     rgba(255, 255, 255, 0.1);
+  --border2:    rgba(255, 255, 255, 0.28);
+  --text:       #ffffff;
+  --text2:      #a1a1aa;
+  --text3:      #686870;
+  --accent:     #ffffff;
+  --accent-2:   #f4f7fb;
+  --accent-3:   #d4d4d8;
+  --cyan:       #ffffff;
+  --accent-dim: rgba(255, 255, 255, 0.08);
+  --accent-glow:rgba(255, 255, 255, 0.18);
+  --grad:       linear-gradient(135deg, #ffffff 0%, #e4e4e7 100%);
+  --user-bubble:#18181b;
+  --scrollbar:  #2c2c30;
   --radius:     14px;
 }
 
@@ -39,7 +39,7 @@ body {
   position: relative;
 }
 
-/* ── Matte Ambient Background ──────────────── */
+/* ── Pure Black & Snow Background ──────────── */
 .app-bg {
   position: fixed;
   inset: 0;
@@ -47,8 +47,7 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 65% 42% at 50% 0%, rgba(200, 147, 74, 0.08), transparent 72%),
-    radial-gradient(ellipse 50% 35% at 85% 95%, rgba(142, 93, 37, 0.06), transparent 72%),
+    radial-gradient(ellipse 65% 40% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 72%),
     var(--bg);
 }
 
@@ -64,22 +63,22 @@ body {
   position: absolute;
   border-radius: 50%;
   filter: blur(130px);
-  opacity: 0.1;
+  opacity: 0.06;
 }
 
 .orb-1 {
   width: 480px;
   height: 480px;
-  background: radial-gradient(circle, #c8934a, transparent 70%);
-  top: -220px;
+  background: radial-gradient(circle, #ffffff, transparent 70%);
+  top: -240px;
   left: 25%;
 }
 
 .orb-2 {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, #7d5120, transparent 70%);
-  bottom: -180px;
+  background: radial-gradient(circle, #e2e8f0, transparent 70%);
+  bottom: -200px;
   right: 12%;
 }
 
@@ -264,7 +263,7 @@ body {
   justify-content: space-between;
   padding: 12px 22px;
   border-bottom: 1px solid var(--border);
-  background: rgba(13, 12, 11, 0.88);
+  background: rgba(5, 5, 5, 0.85);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   height: 60px;
@@ -302,7 +301,7 @@ body {
 }
 
 .robot-logo {
-  filter: drop-shadow(0 2px 6px rgba(200, 147, 74, 0.25));
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
 }
 
 .topbar-title {
@@ -310,7 +309,7 @@ body {
   font-size: 14.5px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: var(--accent-2);
+  color: #ffffff;
 }
 
 .topbar-right {
@@ -459,13 +458,13 @@ body {
 .halo-outer {
   width: 136px;
   height: 136px;
-  background: radial-gradient(circle, rgba(200, 147, 74, 0.16), transparent 72%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 72%);
 }
 
 .welcome-robot {
   position: relative;
   z-index: 2;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 10px 28px rgba(255, 255, 255, 0.12));
 }
 
 .presence-pill {
@@ -485,8 +484,8 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c8934a;
-  box-shadow: 0 0 0 3px rgba(200, 147, 74, 0.18);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
 }
 
 .welcome h2 {
@@ -500,7 +499,7 @@ body {
 
 .welcome h2 span {
   font-weight: 700;
-  background: linear-gradient(135deg, #f1d9a0 0%, #c8934a 60%, #9c6b30 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #e4e4e7 60%, #a1a1aa 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -555,9 +554,9 @@ body {
 }
 
 .starter-icon.icon-gold {
-  background: rgba(200, 147, 74, 0.12);
-  color: #d4a359;
-  border: 1px solid rgba(200, 147, 74, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .starter-text {
@@ -668,9 +667,9 @@ body {
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 14px; font-weight: 800; color: #12100e;
+  font-size: 14px; font-weight: 800; color: #050505;
   margin-right: 12px; margin-top: 2px; flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(200, 147, 74, 0.25);
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
 }
 
 /* Markdown - Enhanced AI Response Formatting */
@@ -886,7 +885,7 @@ body {
 /* ── Input ─────────────────────────────────── */
 .input-container {
   padding: 10px 20px 18px;
-  background: linear-gradient(180deg, transparent 0%, rgba(13, 12, 11, 0.85) 38%, rgba(13, 12, 11, 0.98) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 5, 5, 0.86) 38%, rgba(5, 5, 5, 0.98) 100%);
   position: relative;
   z-index: 10;
 }
@@ -921,8 +920,8 @@ body {
   height: 12px;
   pointer-events: none;
   z-index: 3;
-  filter: drop-shadow(0 -1px 4px rgba(245, 239, 230, 0.25));
-  opacity: 0.92;
+  filter: drop-shadow(0 -1px 6px rgba(255, 255, 255, 0.34));
+  opacity: 0.97;
 }
 .input-frost-layer {
   position: absolute;
@@ -936,16 +935,16 @@ body {
   position: absolute;
   top: 0;
   right: 0;
-  width: 220px;
+  width: 240px;
   height: 100%;
-  opacity: 0.85;
+  opacity: 0.95;
 }
 [data-theme="light"] .snow-cap {
-  opacity: 0.55;
-  filter: drop-shadow(0 -1px 3px rgba(156, 107, 48, 0.15));
+  opacity: 0.65;
+  filter: drop-shadow(0 -1px 4px rgba(9, 9, 11, 0.12));
 }
 [data-theme="light"] .frost-corner {
-  opacity: 0.35;
+  opacity: 0.25;
 }
 .input-box:focus-within {
   border-color: var(--border2);
@@ -984,10 +983,10 @@ textarea#messageInput {
 textarea#messageInput::placeholder { color: var(--text3); }
 
 .send-btn {
-  background: var(--grad); 
+  background: #ffffff;
   border: none;
-  border-radius: 11px; 
-  color: #12100e;
+  border-radius: 50%;
+  color: #050505;
   width: 36px; 
   height: 36px;
   display: flex; 
@@ -996,11 +995,11 @@ textarea#messageInput::placeholder { color: var(--text3); }
   cursor: pointer; 
   transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(200, 147, 74, 0.28);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.24);
 }
 .send-btn:hover { 
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(200, 147, 74, 0.4);
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.36);
 }
 .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
@@ -1545,35 +1544,36 @@ body[data-chat-style="spacious"] .bubble {
 }
 
 
-/* ── Light Theme (Warm Sand & Bronze) ──────── */
+/* ── Light Theme (Snow White & Pure Black) ──── */
 [data-theme="light"] {
-  --bg:         #f7f4ee;
+  --bg:         #fafafa;
   --bg2:        #ffffff;
-  --bg3:        #efe9df;
-  --bg4:        #e4dccf;
-  --sidebar-bg: #fcfaf6;
-  --border:     rgba(28, 24, 19, 0.09);
-  --border2:    rgba(156, 107, 48, 0.32);
-  --text:       #1c1813;
-  --text2:      #5c5347;
-  --text3:      #8c8273;
-  --accent:     #9c6b30;
-  --accent-2:   #7d5120;
-  --accent-dim: rgba(156, 107, 48, 0.1);
-  --accent-glow:rgba(156, 107, 48, 0.2);
-  --user-bubble:#f2ece1;
-  --scrollbar:  #cfc6b8;
-  --cyan:       #9c6b30;
+  --bg3:        #f2f2f5;
+  --bg4:        #e4e4e7;
+  --sidebar-bg: #ffffff;
+  --border:     rgba(9, 9, 11, 0.09);
+  --border2:    rgba(9, 9, 11, 0.22);
+  --text:       #09090b;
+  --text2:      #52525b;
+  --text3:      #8a8a96;
+  --accent:     #09090b;
+  --accent-2:   #27272a;
+  --accent-dim: rgba(9, 9, 11, 0.06);
+  --accent-glow:rgba(9, 9, 11, 0.14);
+  --grad:       linear-gradient(135deg, #18181b 0%, #09090b 100%);
+  --user-bubble:#f2f2f5;
+  --scrollbar:  #d4d4d8;
+  --cyan:       #09090b;
 }
 
 [data-theme="light"] .app-bg {
   background:
-    radial-gradient(ellipse 65% 42% at 50% 0%, rgba(200, 147, 74, 0.12), transparent 72%),
-    #f7f4ee;
+    radial-gradient(ellipse 65% 42% at 50% 0%, rgba(9, 9, 11, 0.04), transparent 72%),
+    #fafafa;
 }
 
 [data-theme="light"] .topbar {
-  background: rgba(247, 244, 238, 0.88);
+  background: rgba(250, 250, 250, 0.88);
 }
 
 [data-theme="light"] .brand-pill {
@@ -1581,41 +1581,50 @@ body[data-chat-style="spacious"] .bubble {
 }
 
 [data-theme="light"] .topbar-title {
-  color: #7d5120;
+  color: #09090b;
 }
 
 [data-theme="light"] .input-container {
-  background: linear-gradient(180deg, transparent 0%, rgba(247, 244, 238, 0.88) 38%, rgba(247, 244, 238, 0.98) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(250, 250, 250, 0.88) 38%, rgba(250, 250, 250, 0.98) 100%);
 }
 
 [data-theme="light"] .starter-card {
   background: #ffffff;
-  box-shadow: 0 2px 10px rgba(28, 24, 19, 0.04);
+  box-shadow: 0 2px 10px rgba(9, 9, 11, 0.04);
 }
 
 [data-theme="light"] .starter-card:hover {
-  background: #fdfbf7;
-  border-color: rgba(156, 107, 48, 0.4);
+  background: #f8f8fa;
+  border-color: rgba(9, 9, 11, 0.26);
+}
+
+[data-theme="light"] .starter-icon.icon-gold {
+  background: rgba(9, 9, 11, 0.05);
+  color: #09090b;
+  border-color: rgba(9, 9, 11, 0.14);
 }
 
 [data-theme="light"] .message-row.ai .bubble {
   background: #ffffff;
 }
 
-[data-theme="light"] .snow-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+[data-theme="light"] .ai-avatar,
+[data-theme="light"] .send-btn {
+  background: #09090b;
+  color: #ffffff;
 }
 
-.aurora-orb {
-  opacity: 0.07;
+[data-theme="light"] .presence-dot {
+  background: #09090b;
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.12);
+}
+
+[data-theme="light"] .aurora-orb {
+  opacity: 0.04;
 }
 
 [data-theme="light"] .welcome h2 span {
-  background: linear-gradient(135deg, #b8823c 0%, #9c6b30 60%, #6b4419 100%);
+  background: linear-gradient(135deg, #09090b 0%, #3f3f46 65%, #71717a 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

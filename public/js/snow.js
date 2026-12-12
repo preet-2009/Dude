@@ -21,17 +21,16 @@
   }
 
   function createFlake(randomY = true) {
-    const isWarmGold = Math.random() < 0.25;
     return {
       x: Math.random() * width,
       y: randomY ? Math.random() * height : -8,
-      r: 0.7 + Math.random() * 1.9,
+      r: 0.75 + Math.random() * 1.9,
       speedY: 0.28 + Math.random() * 0.65,
       speedX: (Math.random() - 0.5) * 0.22,
       swayPhase: Math.random() * Math.PI * 2,
       swayAmp: 0.15 + Math.random() * 0.35,
-      alpha: 0.22 + Math.random() * 0.58,
-      warm: isWarmGold,
+      alpha: 0.25 + Math.random() * 0.65,
+      crisp: Math.random() < 0.35,
     };
   }
 
@@ -75,13 +74,13 @@
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       if (isLight) {
-        ctx.fillStyle = f.warm
-          ? `rgba(180, 128, 56, ${f.alpha * 0.45})`
-          : `rgba(140, 118, 92, ${f.alpha * 0.28})`;
+        ctx.fillStyle = f.crisp
+          ? `rgba(24, 24, 27, ${f.alpha * 0.22})`
+          : `rgba(113, 113, 122, ${f.alpha * 0.24})`;
       } else {
-        ctx.fillStyle = f.warm
-          ? `rgba(235, 209, 151, ${f.alpha * 0.85})`
-          : `rgba(244, 240, 234, ${f.alpha * 0.8})`;
+        ctx.fillStyle = f.crisp
+          ? `rgba(255, 255, 255, ${f.alpha})`
+          : `rgba(226, 232, 240, ${f.alpha * 0.85})`;
       }
       ctx.fill();
     }
