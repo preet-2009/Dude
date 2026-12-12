@@ -4,42 +4,50 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>DUDE — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/auth.css"/>
 </head>
 <body>
   <div class="auth-bg">
     <div class="auth-glow glow-1"></div>
     <div class="auth-glow glow-2"></div>
+    <div class="auth-glow glow-3"></div>
+    <div class="auth-grid"></div>
   </div>
 
   <div class="auth-container">
-    <!-- Logo -->
+    <!-- Companion Mascot & Logo -->
     <div class="auth-logo">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" style="transform: rotate(30deg);">
-        <defs>
-          <linearGradient id="alg" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" style="stop-color:#FF6B35;stop-opacity:1" />
-            <stop offset="100%" style="stop-color:#DFFF00;stop-opacity:1" />
-          </linearGradient>
-        </defs>
-        <!-- Center circle -->
-        <circle cx="12" cy="12" r="4" fill="url(#alg)"/>
-        <!-- Rays with different sizes -->
-        <line x1="12" y1="1" x2="12" y2="4" stroke="url(#alg)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="12" y1="20" x2="12" y2="23" stroke="url(#alg)" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="4.22" y1="4.22" x2="6.34" y2="6.34" stroke="url(#alg)" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" stroke="url(#alg)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="1" y1="12" x2="4" y2="12" stroke="url(#alg)" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="20" y1="12" x2="23" y2="12" stroke="url(#alg)" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="4.22" y1="19.78" x2="6.34" y2="17.66" stroke="url(#alg)" stroke-width="2" stroke-linecap="round"/>
-        <line x1="17.66" y1="6.34" x2="19.78" y2="4.22" stroke="url(#alg)" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
-      <span class="logo-text">DUDE</span>
+      <div class="auth-mascot">
+        <svg width="52" height="52" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="authOrb" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FFE08A"/>
+              <stop offset="48%" stop-color="#FF8C61"/>
+              <stop offset="100%" stop-color="#A855F7"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="70" cy="72" rx="56" ry="22" transform="rotate(-18 70 72)" stroke="rgba(255,179,71,0.55)" stroke-width="3" stroke-dasharray="7 7"/>
+          <circle cx="70" cy="70" r="38" fill="url(#authOrb)"/>
+          <ellipse cx="56" cy="50" rx="14" ry="8" transform="rotate(-24 56 50)" fill="rgba(255,255,255,0.28)"/>
+          <circle cx="57" cy="67" r="4.8" fill="#11131F"/>
+          <circle cx="83" cy="67" r="4.8" fill="#11131F"/>
+          <circle cx="58.6" cy="65.2" r="1.6" fill="#FFFFFF"/>
+          <circle cx="84.6" cy="65.2" r="1.6" fill="#FFFFFF"/>
+          <path d="M58 80C61.5 85.5 66 87.5 70 87.5C74 87.5 78.5 85.5 82 80" stroke="#11131F" stroke-width="3.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="auth-brand-text">
+        <span class="logo-text">DUDE</span>
+        <span class="logo-tagline">Always someone to talk to</span>
+      </div>
     </div>
 
     <div class="auth-card">
-      <h1 class="auth-title">Welcome back</h1>
-      <p class="auth-subtitle">Sign in to continue your conversations</p>
+      <h1 class="auth-title">Welcome back, friend</h1>
+      <p class="auth-subtitle">Sign in and pick up right where you left off</p>
 
       <!-- Google -->
       <a href="/auth/google" class="btn-google">

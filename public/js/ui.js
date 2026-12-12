@@ -50,7 +50,14 @@ const UI = (() => {
 
     const avatar = document.createElement('div');
     avatar.className = 'ai-avatar';
-    avatar.textContent = 'D';
+    avatar.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" fill="rgba(11,13,20,0.22)"/>
+        <circle cx="11.5" cy="14" r="2" fill="#0b0d14"/>
+        <circle cx="20.5" cy="14" r="2" fill="#0b0d14"/>
+        <path d="M11 19.5C12.3 21.5 14 22.4 16 22.4C18 22.4 19.7 21.5 21 19.5" stroke="#0b0d14" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `;
 
     const bubble = document.createElement('div');
     bubble.className = 'bubble';

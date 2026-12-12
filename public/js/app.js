@@ -314,10 +314,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 function useChip(el) {
   const input = document.getElementById('messageInput');
   if (!input) return;
-  const text = el.textContent.trim();
-  input.value = text.replace('...', '');
+  const text = (el.dataset && el.dataset.prompt) ? el.dataset.prompt : el.textContent.trim().replace('...', '');
+  input.value = text;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 200) + 'px';
   input.focus();
-  console.log('Chip used:', text);
 }
 
 
