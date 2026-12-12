@@ -4,6 +4,10 @@
 function showDeleteConfirm(onConfirm) {
   const overlay = document.getElementById('deleteConfirmOverlay');
   overlay.style.display = 'flex';
+  const card = overlay.querySelector('.ad-modal');
+  if (card && window.DotMorph) {
+    window.DotMorph.burst(card, 55);
+  }
 
   const yes   = document.getElementById('deleteConfirmYes');
   const no    = document.getElementById('deleteConfirmClose');
@@ -207,6 +211,10 @@ const Sidebar = (() => {
     item.appendChild(title);
     item.appendChild(menuBtn);
     item.onclick = () => { 
+      const hs = document.getElementById('historySidebar');
+      const ho = document.getElementById('historyOverlay');
+      if (hs) hs.classList.remove('open');
+      if (ho) ho.classList.remove('show');
       if (s.id !== _activeChatId) { 
         setActiveChat(s.id); 
         Chat.loadSession(s.id); 

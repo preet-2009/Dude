@@ -8,12 +8,53 @@ const UI = (() => {
   function hideWelcome() { const w = welcome(); if (w) w.style.display = 'none'; }
   function showWelcome() { const w = welcome(); if (w) w.style.display = ''; }
 
-  function clearMessages() {
-    msgs().querySelectorAll('.message-row').forEach(r => r.remove());
-    showWelcome();
+  function getWelcomeTargets() {
+    const w = welcome();
+    if (!w || w.style.display === 'none') return [];
+    const items = w.querySelectorAll('.welcome-hero-graphic, .presence-pill, h2, .welcome-subtitle, .starter-card');
+    return items.length ? Array.from(items) : [w];
   }
 
-  function appendUserMessage(text, attachment) {
+  function createAvatarEl() {
+    const avatar = document.createElement('div');
+    avatar.className = 'ai-avatar';
+    avatar.innerHTML = `
+      <svg width="20" height="20" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+        <path d="M48 14H92L126 48V92L92 126H48L14 92V48L48 14Z" fill="#09090B" stroke="#FFFFFF" stroke-width="7"/>
+        <path d="M43 44L49 38H57V102H43V44Z" fill="#FFFFFF"/>
+        <path d="M64 38H78C96 38 106 50 106 70C106 90 96 102 78 102H64V88H76C86 88 92 81 92 70C92 59 86 52 76 52H64V38Z" fill="#E4E4E7"/>
+        <path d="M64 66H81L76 74H64V66Z" fill="#FFFFFF"/>
+        <path d="M104 27L106.5 34L113.5 36.5L106.5 39L104 46L101.5 39L94.5 36.5L101.5 34L104 27Z" fill="#FFFFFF"/>
+      </svg>
+    `;
+    return avatar;
+  }
+
+  function clearMessages(opts = {}) {
+    const rows = Array.from(msgs().querySelectorAll('.message-row'));
+    const shouldAnimate = opts.animate !== false && rows.length > 0 && window.DotMorph;
+    const pts = shouldAnimate ? window.DotMorph.capture(rows, 220) : null;
+    rows.forEach(r => r.remove());
+    showWelcome();
+    if (pts) {
+      window.DotMorph.playTo(pts, getWelcomeTargets(), { duration: 540, count: 220 });
+    }
+  }
+
+  function appendUserMessage(text, attachment, opts = {}) {
+    const w = welcome();
+    const wasWelcome = Boolean(w && w.style.display !== 'none');
+    const shouldAnimate = opts.animate !== false && window.DotMorph;
+    let sourcePts = null;
+    if (shouldAnimate) {
+      if (wasWelcome) {
+        sourcePts = window.DotMorph.capture(getWelcomeTargets(), 230);
+      } else {
+        const inputEl = document.querySelector('.input-box');
+        if (inputEl) sourcePts = window.DotMorph.capture(inputEl, 85);
+      }
+    }
+
     hideWelcome();
     const row = document.createElement('div');
     row.className = 'message-row user';
@@ -40,6 +81,13 @@ const UI = (() => {
     row.appendChild(bubble);
     msgs().appendChild(row);
     scrollToBottom();
+
+    if (sourcePts) {
+      window.DotMorph.playTo(sourcePts, [bubble], {
+        duration: wasWelcome ? 560 : 380,
+        count: wasWelcome ? 230 : 85,
+      });
+    }
   }
 
   function appendAIMessage(text, messageId) {
@@ -48,17 +96,7 @@ const UI = (() => {
     row.className = 'message-row ai';
     if (messageId) row.dataset.messageId = messageId;
 
-    const avatar = document.createElement('div');
-    avatar.className = 'ai-avatar';
-    avatar.innerHTML = `
-      <svg width="20" height="20" viewBox="0 0 140 140" fill="none" aria-hidden="true">
-        <path d="M48 14H92L126 48V92L92 126H48L14 92V48L48 14Z" fill="#09090B" stroke="#FFFFFF" stroke-width="7"/>
-        <path d="M43 44L49 38H57V102H43V44Z" fill="#FFFFFF"/>
-        <path d="M64 38H78C96 38 106 50 106 70C106 90 96 102 78 102H64V88H76C86 88 92 81 92 70C92 59 86 52 76 52H64V38Z" fill="#E4E4E7"/>
-        <path d="M64 66H81L76 74H64V66Z" fill="#FFFFFF"/>
-        <path d="M104 27L106.5 34L113.5 36.5L106.5 39L104 46L101.5 39L94.5 36.5L101.5 34L104 27Z" fill="#FFFFFF"/>
-      </svg>
-    `;
+    const avatar = createAvatarEl();
 
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
@@ -176,8 +214,7 @@ const UI = (() => {
   function showTypingIndicator() {
     const row = document.createElement('div');
     row.className = 'message-row ai'; row.id = 'typingRow';
-    const avatar = document.createElement('div');
-    avatar.className = 'ai-avatar'; avatar.textContent = 'D';
+    const avatar = createAvatarEl();
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
     bubble.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
@@ -277,7 +314,7 @@ const UI = (() => {
   }
 
   return {
-    hideWelcome, showWelcome, clearMessages,
+    hideWelcome, showWelcome, clearMessages, getWelcomeTargets,
     appendUserMessage, appendAIMessage,
     showTypingIndicator, removeTypingIndicator,
     typewriterEffect, scrollToBottom, escapeHtml,

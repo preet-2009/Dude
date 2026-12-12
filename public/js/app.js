@@ -119,15 +119,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const newChatBtn = document.getElementById('newChatBtn');
   if (newChatBtn) {
     newChatBtn.addEventListener('click', () => {
-      console.log('New chat clicked');
+      const hs = document.getElementById('historySidebar');
+      const ho = document.getElementById('historyOverlay');
+      if (hs) hs.classList.remove('open');
+      if (ho) ho.classList.remove('show');
+
+      const ss = document.getElementById('settingsScreen');
+      const md = document.getElementById('messages');
+      if (ss && ss.style.display !== 'none') {
+        ss.style.display = 'none';
+        if (md) md.style.display = 'block';
+      }
+
+      const hadMessages = md && md.querySelectorAll('.message-row').length > 0;
+      const btnPts = (!hadMessages && window.DotMorph) ? window.DotMorph.capture(newChatBtn, 120) : null;
+
       Sidebar.createNewChat();
       UI.clearMessages();
+      if (btnPts && window.DotMorph && UI.getWelcomeTargets) {
+        window.DotMorph.playTo(btnPts, UI.getWelcomeTargets(), { duration: 480, count: 120 });
+      }
       if (Chat.clearFilePreview) Chat.clearFilePreview();
       input.value = '';
-      if (window.innerWidth <= 640) {
-        const sidebar = document.getElementById('sidebar');
-        if (sidebar) sidebar.classList.remove('open');
-      }
     });
   }
 
@@ -167,13 +180,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   const messagesDiv = document.getElementById('messages');
   const welcomeDiv = document.getElementById('welcome');
   
+  function getActiveChatTargets() {
+    if (!messagesDiv) return [];
+    const rows = Array.from(messagesDiv.querySelectorAll('.message-row'));
+    if (rows.length) return rows;
+    return UI.getWelcomeTargets ? UI.getWelcomeTargets() : [];
+  }
+
   const settingsBtn = document.getElementById('settingsBtn');
   if (settingsBtn && settingsScreen && messagesDiv) {
     settingsBtn.addEventListener('click', () => {
-      console.log('Settings clicked');
+      const srcPts = window.DotMorph
+        ? window.DotMorph.capture(getActiveChatTargets(), 200)
+        : null;
       settingsScreen.style.display = 'block';
       messagesDiv.style.display = 'none';
       if (welcomeDiv) welcomeDiv.style.display = 'none';
+      if (srcPts && window.DotMorph) {
+        const items = Array.from(settingsScreen.querySelectorAll('.setting-item'));
+        window.DotMorph.playTo(srcPts, items.length ? items : [settingsScreen], { duration: 480, count: 200 });
+      }
     });
   }
 
@@ -182,38 +208,59 @@ document.addEventListener('DOMContentLoaded', async () => {
   const historySidebar = document.getElementById('historySidebar');
   const historyOverlay = document.getElementById('historyOverlay');
   const closeHistoryBtn = document.getElementById('closeHistoryBtn');
-  
+
+  function openHistoryWithMorph() {
+    const srcPts = window.DotMorph && historyBtn ? window.DotMorph.capture(historyBtn, 110) : null;
+    historySidebar.classList.add('open');
+    historyOverlay.classList.add('show');
+    if (srcPts && window.DotMorph) {
+      const dest = Array.from(historySidebar.querySelectorAll('.new-chat-btn-history, .chat-item'));
+      window.DotMorph.playTo(srcPts, dest.length ? dest : [historySidebar], { duration: 420, count: 110 });
+    }
+  }
+
+  function closeHistoryWithMorph() {
+    const items = historySidebar
+      ? Array.from(historySidebar.querySelectorAll('.new-chat-btn-history, .chat-item'))
+      : [];
+    const srcPts = window.DotMorph && items.length ? window.DotMorph.capture(items, 100) : null;
+    historySidebar.classList.remove('open');
+    historyOverlay.classList.remove('show');
+    if (srcPts && window.DotMorph && historyBtn) {
+      window.DotMorph.playTo(srcPts, [historyBtn], { duration: 360, count: 100 });
+    }
+  }
+
   if (historyBtn && historySidebar && historyOverlay) {
     historyBtn.addEventListener('click', () => {
-      console.log('History clicked');
-      historySidebar.classList.toggle('open');
-      historyOverlay.classList.toggle('show');
+      if (historySidebar.classList.contains('open')) closeHistoryWithMorph();
+      else openHistoryWithMorph();
     });
   }
-  
+
   if (closeHistoryBtn && historySidebar && historyOverlay) {
-    closeHistoryBtn.addEventListener('click', () => {
-      historySidebar.classList.remove('open');
-      historyOverlay.classList.remove('show');
-    });
+    closeHistoryBtn.addEventListener('click', closeHistoryWithMorph);
   }
-  
+
   // Close history sidebar when clicking overlay
   if (historyOverlay && historySidebar) {
-    historyOverlay.addEventListener('click', () => {
-      historySidebar.classList.remove('open');
-      historyOverlay.classList.remove('show');
-    });
+    historyOverlay.addEventListener('click', closeHistoryWithMorph);
   }
 
   const closeSettingsBtn = document.getElementById('closeSettingsBtn');
   if (closeSettingsBtn && settingsScreen && messagesDiv) {
     closeSettingsBtn.addEventListener('click', () => {
-      console.log('Close settings clicked');
+      const items = Array.from(settingsScreen.querySelectorAll('.setting-item'));
+      const srcPts = window.DotMorph
+        ? window.DotMorph.capture(items.length ? items : [settingsScreen], 200)
+        : null;
       settingsScreen.style.display = 'none';
       messagesDiv.style.display = 'block';
       if (welcomeDiv && messagesDiv.querySelectorAll('.message-row').length === 0) {
         welcomeDiv.style.display = 'flex';
+      }
+      if (srcPts && window.DotMorph) {
+        window.DotMorph.playTo(srcPts, getActiveChatTargets(), { duration: 480, count: 200 });
       }
     });
   }
@@ -279,20 +326,32 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // ── Help Modal ─────────────────────────────
   const helpModal = document.getElementById('helpModalOverlay');
-  
-  function openHelpModal() {
-    console.log('Opening help modal');
-    if (helpModal) helpModal.style.display = 'flex';
-  }
-  
-  function closeHelpModal() {
-    if (helpModal) helpModal.style.display = 'none';
-  }
-
   const helpIconBtn = document.getElementById('helpIconBtn');
   const helpBtnTop = document.getElementById('helpBtnTop');
   const helpModalClose = document.getElementById('helpModalClose');
-  
+
+  function openHelpModal() {
+    if (!helpModal) return;
+    const trigger = helpBtnTop || helpIconBtn;
+    const srcPts = window.DotMorph && trigger ? window.DotMorph.capture(trigger, 100) : null;
+    helpModal.style.display = 'flex';
+    const card = helpModal.querySelector('.ad-modal');
+    if (srcPts && card && window.DotMorph) {
+      window.DotMorph.playTo(srcPts, [card], { duration: 400, count: 100 });
+    }
+  }
+
+  function closeHelpModal() {
+    if (!helpModal) return;
+    const card = helpModal.querySelector('.ad-modal');
+    const trigger = helpBtnTop || helpIconBtn;
+    const srcPts = window.DotMorph && card ? window.DotMorph.capture(card, 90) : null;
+    helpModal.style.display = 'none';
+    if (srcPts && trigger && window.DotMorph) {
+      window.DotMorph.playTo(srcPts, [trigger], { duration: 340, count: 90 });
+    }
+  }
+
   if (helpIconBtn) helpIconBtn.addEventListener('click', openHelpModal);
   if (helpBtnTop) helpBtnTop.addEventListener('click', openHelpModal);
   if (helpModalClose) helpModalClose.addEventListener('click', closeHelpModal);
@@ -319,6 +378,9 @@ function useChip(el) {
   input.style.height = 'auto';
   input.style.height = Math.min(input.scrollHeight, 200) + 'px';
   input.focus();
+  if (window.DotMorph) {
+    window.DotMorph.morph(el, document.querySelector('.input-box') || input, { duration: 340, count: 70 });
+  }
 }
 
 
@@ -342,16 +404,24 @@ function useChip(el) {
 
   if (searchBtn && searchBar) {
     searchBtn.addEventListener('click', () => {
+      const srcPts = window.DotMorph ? window.DotMorph.capture(searchBtn, 75) : null;
       searchBar.style.display = 'flex';
       searchInput.focus();
+      if (srcPts && window.DotMorph) {
+        window.DotMorph.playTo(srcPts, [searchBar], { duration: 340, count: 75 });
+      }
     });
   }
 
   if (closeSearchBtn && searchBar && searchResults) {
     closeSearchBtn.addEventListener('click', () => {
+      const srcPts = window.DotMorph ? window.DotMorph.capture(searchBar, 65) : null;
       searchBar.style.display = 'none';
       searchResults.style.display = 'none';
       searchInput.value = '';
+      if (srcPts && searchBtn && window.DotMorph) {
+        window.DotMorph.playTo(srcPts, [searchBtn], { duration: 300, count: 65 });
+      }
     });
   }
 
@@ -516,7 +586,12 @@ function useChip(el) {
 
   if (setup2faBtn && twoFAModal) {
     setup2faBtn.addEventListener('click', async () => {
+      const srcPts = window.DotMorph ? window.DotMorph.capture(setup2faBtn, 90) : null;
       twoFAModal.style.display = 'flex';
+      const card = twoFAModal.querySelector('.ad-modal');
+      if (srcPts && card && window.DotMorph) {
+        window.DotMorph.playTo(srcPts, [card], { duration: 380, count: 90 });
+      }
       
       // Check if 2FA is already enabled
       try {

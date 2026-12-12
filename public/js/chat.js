@@ -87,9 +87,16 @@ const Chat = (() => {
         }
       }
 
-      // Remove typing dots — we'll stream into a real bubble
+      // Remove typing dots — morph typing indicator into AI reply row
+      const typingRow = document.getElementById('typingRow');
+      const typingPts = (typingRow && window.DotMorph && !window.DotMorph.isActive())
+        ? window.DotMorph.capture(typingRow, 65)
+        : null;
       UI.removeTypingIndicator();
-      const { content } = UI.appendAIMessage();
+      const { row: aiRow, content } = UI.appendAIMessage();
+      if (typingPts && window.DotMorph) {
+        window.DotMorph.playTo(typingPts, [aiRow], { duration: 300, count: 65 });
+      }
       content.classList.add('typing-cursor');
 
       let fullText = '';
@@ -254,7 +261,14 @@ const Chat = (() => {
 
   async function loadSession(sessionId) {
     if (!sessionId) return;
-    UI.clearMessages();
+    const msgsContainer = document.getElementById('messages');
+    const prevRows = msgsContainer ? Array.from(msgsContainer.querySelectorAll('.message-row')) : [];
+    const sourceTargets = prevRows.length ? prevRows : (UI.getWelcomeTargets ? UI.getWelcomeTargets() : []);
+    const sourcePts = (window.DotMorph && sourceTargets.length)
+      ? window.DotMorph.capture(sourceTargets, 210)
+      : null;
+
+    UI.clearMessages({ animate: false });
     pendingAttachment = null;
     clearFilePreview();
     try {
@@ -262,12 +276,18 @@ const Chat = (() => {
       if (!res.ok) return;
       const messages = await res.json();
       messages.forEach(msg => {
-        if (msg.role === 'user') UI.appendUserMessage(msg.content);
+        if (msg.role === 'user') UI.appendUserMessage(msg.content, null, { animate: false });
         else {
           const { content } = UI.appendAIMessage();
           content.innerHTML = marked.parse(msg.content);
         }
       });
+
+      if (sourcePts && window.DotMorph) {
+        const newRows = msgsContainer ? Array.from(msgsContainer.querySelectorAll('.message-row')) : [];
+        const dest = newRows.length ? newRows : (UI.getWelcomeTargets ? UI.getWelcomeTargets() : []);
+        window.DotMorph.playTo(sourcePts, dest, { duration: 520, count: 210 });
+      }
     } catch (e) { console.error('loadSession:', e); }
   }
 

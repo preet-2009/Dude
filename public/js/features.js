@@ -278,6 +278,9 @@ const Features = (() => {
   // THEME TOGGLE
   // ─────────────────────────────────────────────
   async function toggleTheme() {
+    if (window.DotMorph) {
+      window.DotMorph.burst(document.getElementById('themeToggleBtn'), 90);
+    }
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const newTheme = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', newTheme);
