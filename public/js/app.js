@@ -34,6 +34,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  const fourMindsBtn = document.getElementById('fourMindsBtn');
+  if (fourMindsBtn) {
+    fourMindsBtn.addEventListener('click', () => {
+      if (window.FourMinds) window.FourMinds.toggleMode();
+    });
+  }
+
   // ── Auth check & load user ─────────────────
   let isOwner = false;
   try {

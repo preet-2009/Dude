@@ -398,6 +398,15 @@
             <line x1="8" y1="23" x2="16" y2="23"/>
           </svg>
         </button>
+        <button type="button" class="four-minds-btn" id="fourMindsBtn" title="Toggle FOUR MINDS multi-perspective thinking">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2"/>
+            <rect x="13" y="3" width="8" height="8" rx="2"/>
+            <rect x="3" y="13" width="8" height="8" rx="2"/>
+            <rect x="13" y="13" width="8" height="8" rx="2"/>
+          </svg>
+          <span>4 Minds</span>
+        </button>
         <textarea id="messageInput" placeholder="Talk to DUDE about anything..." rows="1" maxlength="8000"></textarea>
         <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.md,.json" multiple hidden/>
         <button class="send-btn" id="sendBtn" title="Send message">
@@ -448,6 +457,7 @@
             <li><strong>Ask Anything:</strong> Type your question and press Enter or click send</li>
             <li><strong>Upload Files:</strong> Click the + button to attach images or documents</li>
             <li><strong>Voice Input:</strong> Click the microphone to speak your message</li>
+            <li><strong>Four Minds:</strong> Toggle <em>4 Minds</em> or type <code>/fourminds</code> to analyze any dilemma from Idealist, Shadow, Rational &amp; Intuitive lenses</li>
             <li><strong>Copy Responses:</strong> Click the copy button on any AI message</li>
             <li><strong>View History:</strong> Access past conversations from the history button</li>
           </ul>
@@ -495,6 +505,7 @@
 
   <script src="/js/snow.js"></script>
   <script src="/js/transitions.js"></script>
+  <script src="/js/fourMinds.js"></script>
   <script src="/js/ui.js"></script>
   <script src="/js/sidebar.js"></script>
   <script src="/js/features.js"></script>

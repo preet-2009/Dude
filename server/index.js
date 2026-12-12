@@ -10,6 +10,7 @@ const chatRoutes = require('./routes/chat');
 const authRoutes = require('./routes/auth');
 const featuresRoutes = require('./routes/features');
 const exportRoutes = require('./routes/export');
+const fourMindsRoutes = require('./routes/fourMinds');
 const adminRoutes = require('./routes/admin');
 
 const app = express();
@@ -60,6 +61,7 @@ app.use('/auth', authRoutes);
 app.use('/api/chat', requireAuth, chatRoutes);
 app.use('/api/features', requireAuth, featuresRoutes);
 app.use('/api/export', requireAuth, exportRoutes);
+app.use('/api/four-minds', requireAuth, fourMindsRoutes);
 app.use('/api/admin', adminRoutes);
 
 // Health check endpoint

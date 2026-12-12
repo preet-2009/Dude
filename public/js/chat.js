@@ -31,6 +31,12 @@ const Chat = (() => {
       UI.appendUserMessage(text, attachment);
     }
 
+    if (window.FourMinds && window.FourMinds.shouldRunFourMinds(text)) {
+      const cleanSituation = window.FourMinds.stripCommand(text);
+      await runFourMindsAnalysis(sessionId, cleanSituation || text, attachment);
+      return;
+    }
+
     UI.showTypingIndicator();
     isLoading = true;
     setInputDisabled(true);
@@ -137,6 +143,21 @@ const Chat = (() => {
 
             if (parsed.done) {
               content.classList.remove('typing-cursor');
+              // Offer optional 1-click Four Minds exploration when relevant
+              if (parsed.suggestFourMinds && window.FourMinds && aiRow) {
+                const suggestBar = document.createElement('div');
+                suggestBar.className = 'fm-suggest-bar';
+                const suggestBtn = document.createElement('button');
+                suggestBtn.type = 'button';
+                suggestBtn.className = 'fm-suggest-btn';
+                suggestBtn.innerHTML = `✦ Explore this with Four Minds`;
+                suggestBtn.addEventListener('click', () => {
+                  suggestBar.remove();
+                  runFourMindsAnalysis(sessionId, text, null, { skipUserAppend: false });
+                });
+                suggestBar.appendChild(suggestBtn);
+                aiRow.querySelector('.bubble')?.appendChild(suggestBar);
+              }
               // Auto-title sidebar and save session
               const title = text.slice(0, 45) + (text.length > 45 ? '…' : '');
               Sidebar.updateTitle(sessionId, title || 'New Chat');
@@ -257,10 +278,183 @@ const Chat = (() => {
     content.innerHTML = `<span class="err-msg">⚠ ${UI.escapeHtml(msg)}</span>`;
   }
 
+  async function runFourMindsAnalysis(sessionId, situation, attachment, opts = {}) {
+    if (isLoading) return;
+    if (!opts.skipUserAppend && opts.appendUser) {
+      UI.appendUserMessage(situation, attachment);
+    }
+    UI.showTypingIndicator();
+    isLoading = true;
+    setInputDisabled(true);
+
+    try {
+      const res = await fetch('/api/four-minds/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          situation,
+          attachment: (attachment && attachment.type === 'text') ? attachment : null,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({ error: 'Unexpected response' }));
+      UI.removeTypingIndicator();
+
+      if (!res.ok) {
+        if (res.status === 429 || data.error === 'rate_limit') {
+          const firstName = (window._userName || 'buddy').split(' ')[0];
+          const { content } = UI.appendAIMessage();
+          content.innerHTML = `Ohh ${firstName}! Wait for a while, let me drink water 💧`;
+        } else {
+          showError(data.error || 'Failed to run Four Minds analysis');
+        }
+        return;
+      }
+
+      if (data.blocked) {
+        const { content } = UI.appendAIMessage();
+        content.innerHTML = `<p style="color: var(--accent); font-size: 18px; text-align: center; padding: 20px;">
+          ${UI.escapeHtml(data.reply)}
+        </p>`;
+        return;
+      }
+
+      const { content } = UI.appendAIMessage(null, data.messageId);
+      if (window.FourMinds) {
+        window.FourMinds.renderInto(content, data, { animate: true });
+      }
+
+      const title = situation.slice(0, 45) + (situation.length > 45 ? '…' : '');
+      Sidebar.updateTitle(sessionId, title || 'Four Minds');
+      setTimeout(() => Sidebar.render(), 100);
+      UI.scrollToBottom();
+    } catch (err) {
+      UI.removeTypingIndicator();
+      showError('Network error — is the server running?');
+      console.error(err);
+    } finally {
+      isLoading = false;
+      setInputDisabled(false);
+    }
+  }
+
+  async function sendFourMindsFollowUp(mindKey, question) {
+    if (isLoading) return;
+    const text = (question || '').trim();
+    if (!text) return;
+
+    let sessionId = Sidebar.activeChatId;
+    if (!sessionId) sessionId = Sidebar.createNewChat();
+
+    const mindNames = {
+      idealist: 'Idealist Mind',
+      shadow: 'Shadow Mind',
+      rational: 'Rational Mind',
+      intuitive: 'Intuitive Mind',
+    };
+    UI.appendUserMessage(`[${mindNames[mindKey] || 'Four Minds'}] ${text}`);
+    UI.showTypingIndicator();
+    isLoading = true;
+    setInputDisabled(true);
+
+    try {
+      const res = await fetch('/api/four-minds/follow-up', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, mindKey, question: text }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Follow-up failed' }));
+        UI.removeTypingIndicator();
+        showError(err.error || 'Failed to explore perspective');
+        return;
+      }
+
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        const data = await res.json();
+        UI.removeTypingIndicator();
+        if (data.blocked) {
+          const { content } = UI.appendAIMessage();
+          content.innerHTML = `<p style="color: var(--accent); font-size: 18px; text-align: center; padding: 20px;">${UI.escapeHtml(data.reply)}</p>`;
+          return;
+        }
+      }
+
+      const brandEl = document.querySelector('.topbar-center .brand-pill') || document.querySelector('.topbar-center');
+      const brandPts = (brandEl && window.DotMorph) ? window.DotMorph.capture(brandEl, 95) : null;
+      UI.removeTypingIndicator();
+      const { row: aiRow, content } = UI.appendAIMessage();
+      const aiBubble = aiRow ? aiRow.querySelector('.bubble') : null;
+      const aiAvatar = aiRow ? aiRow.querySelector('.ai-avatar') : null;
+      if (brandPts && aiBubble && window.DotMorph) {
+        aiBubble.style.minHeight = '52px';
+        aiBubble.style.minWidth = '150px';
+        setTimeout(() => { aiBubble.style.minHeight = ''; aiBubble.style.minWidth = ''; }, 900);
+        window.DotMorph.playTo(brandPts, aiAvatar ? [aiAvatar, aiBubble] : [aiBubble], {
+          duration: 780,
+          count: 95,
+          outlineOnly: true,
+          noBlur: true,
+          revealAt: 0.45,
+        });
+      }
+      content.classList.add('typing-cursor');
+
+      let fullText = '';
+      const reader = res.body.getReader();
+      currentReader = reader;
+      if (window.Features && window.Features.setCurrentStream) {
+        window.Features.setCurrentStream(reader);
+      }
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (!raw || raw === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed.token) {
+              fullText += parsed.token;
+              content.innerHTML = UI.enhanceCodeBlocks(marked.parse(fullText));
+              UI.scrollToBottom();
+            }
+            if (parsed.done) {
+              content.classList.remove('typing-cursor');
+            }
+          } catch {}
+        }
+      }
+      content.classList.remove('typing-cursor');
+    } catch (err) {
+      UI.removeTypingIndicator();
+      showError('Network error — is the server running?');
+      console.error(err);
+    } finally {
+      isLoading = false;
+      setInputDisabled(false);
+      currentReader = null;
+      if (window.Features && window.Features.clearCurrentStream) {
+        window.Features.clearCurrentStream();
+      }
+    }
+  }
+
   function setInputDisabled(v) {
     document.getElementById('messageInput').disabled = v;
     document.getElementById('sendBtn').disabled = v;
   }
 
-  return { sendMessage, uploadFile, loadSession, clearFilePreview, regenerateLastResponse };
+  return { sendMessage, uploadFile, loadSession, clearFilePreview, regenerateLastResponse, sendFourMindsFollowUp };
 })();
+window.Chat = Chat;

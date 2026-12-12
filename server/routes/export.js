@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { pool } = require('../db');
+const { formatHistoryForModel } = require('../services/fourMinds');
 
 // ─────────────────────────────────────────────
 // EXPORT CHAT AS TEXT
@@ -12,11 +13,13 @@ router.get('/sessions/:id/export/txt', async (req, res) => {
       [req.params.id]
     );
     
-    const { rows: messages } = await pool.query(
+    const { rows: rawMessages } = await pool.query(
       `SELECT role, content, created_at FROM chat_messages
        WHERE session_id = $1 ORDER BY created_at ASC`,
       [req.params.id]
     );
+    const formatted = formatHistoryForModel(rawMessages);
+    const messages = rawMessages.map((m, i) => ({ ...m, content: formatted[i].content }));
     
     let text = `${session[0]?.title || 'Chat Export'}\n`;
     text += `Exported: ${new Date().toLocaleString()}\n`;
@@ -47,11 +50,13 @@ router.get('/sessions/:id/export/md', async (req, res) => {
       [req.params.id]
     );
     
-    const { rows: messages } = await pool.query(
+    const { rows: rawMessages } = await pool.query(
       `SELECT role, content, created_at FROM chat_messages
        WHERE session_id = $1 ORDER BY created_at ASC`,
       [req.params.id]
     );
+    const formatted = formatHistoryForModel(rawMessages);
+    const messages = rawMessages.map((m, i) => ({ ...m, content: formatted[i].content }));
     
     let md = `# ${session[0]?.title || 'Chat Export'}\n\n`;
     md += `**Exported:** ${new Date().toLocaleString()}\n\n`;
@@ -83,11 +88,13 @@ router.get('/sessions/:id/export/json', async (req, res) => {
       [req.params.id]
     );
     
-    const { rows: messages } = await pool.query(
+    const { rows: rawMessages } = await pool.query(
       `SELECT role, content, created_at FROM chat_messages
        WHERE session_id = $1 ORDER BY created_at ASC`,
       [req.params.id]
     );
+    const formatted = formatHistoryForModel(rawMessages);
+    const messages = rawMessages.map((m, i) => ({ ...m, content: formatted[i].content }));
     
     res.json({
       title: session[0]?.title || 'Chat Export',

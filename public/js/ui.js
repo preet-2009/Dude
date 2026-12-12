@@ -103,7 +103,15 @@ const UI = (() => {
 
     const content = document.createElement('div');
     content.className = 'ai-content';
-    if (text) content.innerHTML = enhanceCodeBlocks(marked.parse(text));
+    if (text) {
+      if (window.FourMinds && window.FourMinds.isPayload(text)) {
+        const parsed = window.FourMinds.parsePayload(text);
+        if (parsed) window.FourMinds.renderInto(content, parsed);
+        else content.innerHTML = enhanceCodeBlocks(marked.parse(text));
+      } else {
+        content.innerHTML = enhanceCodeBlocks(marked.parse(text));
+      }
+    }
 
     // Message actions
     const actions = document.createElement('div');

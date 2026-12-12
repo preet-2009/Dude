@@ -3,36 +3,17 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const fetch = require('node-fetch');
 const { extractTextFromFile } = require('../utils/fileParser');
 const { pool } = require('../db');
-const { filterProfanity, containsProfanity } = require('../utils/profanityFilter');
+const { containsProfanity } = require('../utils/profanityFilter');
+const { callGroqWithFallback, parseSseLines } = require('../utils/groqClient');
+const { detectFourMindsRelevance, formatHistoryForModel } = require('../services/fourMinds');
 
 // Multer — temp storage for uploads
 const upload = multer({
   dest: 'uploads/',
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
 });
-
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
-const FALLBACK_GROQ_MODELS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
-
-function parseSseLines(lines, onToken) {
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line.startsWith('data: ')) continue;
-    const data = line.slice(6).trim();
-    if (!data || data === '[DONE]') continue;
-    try {
-      const parsed = JSON.parse(data);
-      const token = parsed.choices?.[0]?.delta?.content || '';
-      if (token) onToken(token);
-    } catch {
-      // Ignore malformed/partial heartbeat payloads
-    }
-  }
-}
 
 // ─────────────────────────────────────────────
 // POST /api/chat/send
@@ -134,47 +115,22 @@ User: "idk everyone's busy and i'm just staring at my ceiling"
 DUDE: "Oof, yeah that's honestly the worst feeling when you wanna hang and nobody's around. Well you're stuck with me now—wanna vent, play a random game, or just talk about whatever's on your mind?"${memoryNote}`
     };
 
-    const configuredModel = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL;
-    const candidateModels = [
-      configuredModel,
-      ...FALLBACK_GROQ_MODELS.filter(m => m !== configuredModel),
-    ];
+    const formattedHistory = formatHistoryForModel(history);
 
-    let response = null;
-    let errText = '';
-    for (const model of candidateModels) {
-      response = await fetch(GROQ_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model,
-          messages: [systemPrompt, ...history],
-          temperature: 0.85,
-          top_p: 0.92,
-          stream: true,
-        }),
-      });
-
-      if (response.ok) break;
-      errText = await response.text();
-      if (response.status !== 404) break;
-      console.warn(`Groq model "${model}" unavailable (404), trying fallback...`);
-    }
-
-    if (!response.ok) {
-      console.error('Groq error:', response.status, errText);
-      if (response.status === 429) {
+    let response;
+    try {
+      ({ response } = await callGroqWithFallback({
+        messages: [systemPrompt, ...formattedHistory],
+        temperature: 0.85,
+        top_p: 0.92,
+        stream: true,
+      }));
+    } catch (apiErr) {
+      console.error('Groq error:', apiErr.status, apiErr.detail || apiErr.message);
+      if (apiErr.status === 429) {
         return res.status(429).json({ error: 'rate_limit' });
       }
-      let apiMessage = 'AI API error';
-      try {
-        const parsedErr = JSON.parse(errText);
-        apiMessage = parsedErr.error?.message || apiMessage;
-      } catch {}
-      return res.status(response.status).json({ error: apiMessage, detail: errText });
+      return res.status(apiErr.status || 500).json({ error: apiErr.message || 'AI API error' });
     }
 
     // Set up SSE headers so client receives tokens as they stream
@@ -210,7 +166,8 @@ DUDE: "Oof, yeah that's honestly the worst feeling when you wanna hang and nobod
       );
     }
 
-    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    const relevance = detectFourMindsRelevance(message);
+    res.write(`data: ${JSON.stringify({ done: true, suggestFourMinds: relevance.isRelevant && !relevance.explicitRequest })}\n\n`);
     res.end();
   } catch (err) {
     console.error('Send error:', err.message);
