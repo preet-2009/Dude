@@ -6,7 +6,7 @@
   <title>DUDE — Sign Up</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/auth.css"/>
 </head>
 <body>
@@ -20,22 +20,17 @@
   <div class="auth-container">
     <div class="auth-logo">
       <div class="auth-mascot">
-        <svg width="52" height="52" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <radialGradient id="authOrb2" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#FFE08A"/>
-              <stop offset="48%" stop-color="#FF8C61"/>
-              <stop offset="100%" stop-color="#A855F7"/>
-            </radialGradient>
+            <linearGradient id="authPrism2" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="55%" stop-color="#818CF8"/>
+              <stop offset="100%" stop-color="#F472B6"/>
+            </linearGradient>
           </defs>
-          <ellipse cx="70" cy="72" rx="56" ry="22" transform="rotate(-18 70 72)" stroke="rgba(255,179,71,0.55)" stroke-width="3" stroke-dasharray="7 7"/>
-          <circle cx="70" cy="70" r="38" fill="url(#authOrb2)"/>
-          <ellipse cx="56" cy="50" rx="14" ry="8" transform="rotate(-24 56 50)" fill="rgba(255,255,255,0.28)"/>
-          <circle cx="57" cy="67" r="4.8" fill="#11131F"/>
-          <circle cx="83" cy="67" r="4.8" fill="#11131F"/>
-          <circle cx="58.6" cy="65.2" r="1.6" fill="#FFFFFF"/>
-          <circle cx="84.6" cy="65.2" r="1.6" fill="#FFFFFF"/>
-          <path d="M58 80C61.5 85.5 66 87.5 70 87.5C74 87.5 78.5 85.5 82 80" stroke="#11131F" stroke-width="3.8" stroke-linecap="round"/>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="rgba(99,102,241,0.12)" stroke="url(#authPrism2)" stroke-width="1.8"/>
+          <polygon points="32,12 49,32 32,52 15,32" fill="rgba(99,102,241,0.18)" stroke="url(#authPrism2)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="4.5" fill="#F8FAFC"/>
         </svg>
       </div>
       <div class="auth-brand-text">
