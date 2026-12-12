@@ -64,13 +64,16 @@ app.use('/api/export', requireAuth, exportRoutes);
 app.use('/api/four-minds', requireAuth, fourMindsRoutes);
 app.use('/api/admin', adminRoutes);
 
+let dbReady = false;
+let dbError = null;
+
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ 
     status: 'ok', 
     timestamp: new Date().toISOString(),
     features: {
-      database: 'connected',
+      database: dbReady ? 'connected' : (dbError ? 'error' : 'initializing'),
       ai: process.env.GROQ_API_KEY ? 'configured' : 'missing'
     }
   });
@@ -120,15 +123,29 @@ if (missingEnvVars.length > 0) {
 console.log('✓ Environment variables validated');
 console.log('✓ Starting server initialization...');
 
-initDB().then(() => {
-  console.log('✓ Database initialized successfully');
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`✓ Server running on port ${PORT}`);
-    console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`✓ Health check: http://localhost:${PORT}/health`);
-  });
-}).catch(err => {
-  console.error('❌ Database initialization failed:', err.message);
-  console.error('Full error:', err);
-  process.exit(1);
+// Bind HTTP port immediately so Render port scan succeeds even while DB warms up
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✓ Server running on port ${PORT}`);
+  console.log(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`✓ Health check: http://localhost:${PORT}/health`);
 });
+
+async function initDBWithRetry(retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await initDB();
+      dbReady = true;
+      dbError = null;
+      console.log('✓ Database initialized successfully');
+      return;
+    } catch (err) {
+      dbError = err.message;
+      console.error(`❌ Database initialization attempt ${attempt}/${retries} failed:`, err.message);
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    }
+  }
+}
+
+initDBWithRetry();
